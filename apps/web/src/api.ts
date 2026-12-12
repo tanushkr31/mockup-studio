@@ -1,17 +1,46 @@
 import type { components } from "./contracts/api";
 import type { Layout } from "./contracts/layout";
 
-const issued = new URLSearchParams(location.hash.slice(1)).get("token");
-if (issued) {
+function acceptLauncherLink() {
+  const issued = new URLSearchParams(location.hash.slice(1)).get("token");
+  if (!issued) return false;
   sessionStorage.setItem("studio-capability", issued);
-  history.replaceState(null, "", location.pathname + "#editor");
+  history.replaceState(null, "", location.pathname + location.search + "#editor");
+  return true;
 }
-const capability = sessionStorage.getItem("studio-capability");
+acceptLauncherLink();
+window.addEventListener("hashchange", () => {
+  if (acceptLauncherLink()) location.reload();
+});
+
+let refreshing: Promise<string> | undefined;
+export function refreshSession(): Promise<string> {
+  if (!refreshing) {
+    refreshing = (async () => {
+      const response = await fetch("/api/session", {
+        headers: { "X-Studio-Session": "refresh" }, cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Could not reconnect to Studio. Reload to try again.");
+      const value: { token: string } = await response.json();
+      sessionStorage.setItem("studio-capability", value.token);
+      return value.token;
+    })().finally(() => { refreshing = undefined; });
+  }
+  return refreshing;
+}
 
 export async function request(path: string, options: RequestInit = {}) {
   const headers = new Headers(options.headers);
+  const capability = sessionStorage.getItem("studio-capability");
   if (capability) headers.set("Authorization", "Bearer " + capability);
-  const response = await fetch("/api" + path, { ...options, headers });
+  let response = await fetch("/api" + path, { ...options, headers });
+  if (response.status === 401) {
+    const current = sessionStorage.getItem("studio-capability");
+    const renewed = current && current !== capability ? current : await refreshSession();
+    options.signal?.throwIfAborted();
+    headers.set("Authorization", "Bearer " + renewed);
+    response = await fetch("/api" + path, { ...options, headers });
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new RequestError(body.message ?? "Studio request failed (" + response.status + ").", response.status);

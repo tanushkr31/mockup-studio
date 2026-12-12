@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import { body, download, json, request } from "./api";
+import { ArrowLeft, ArrowRight, Check, FolderOpen, Image as ImageIcon, Trash2 } from "lucide-react";
+import { LocalThumbnail } from "./Assets";
+import { body, download, json, refreshSession, request } from "./api";
 import type { Layout } from "./contracts/layout";
 import { useEditor, type TemplateSummary } from "./editorState";
 
@@ -15,10 +17,18 @@ export function BatchConnection() {
   useEffect(() => {
     let disposed = false;
     let timer: number;
-    let socket: WebSocket;
-    function connect() {
+    let socket: WebSocket | undefined;
+    async function connect() {
+      let capability: string;
+      try { capability = await refreshSession(); }
+      catch {
+        if (!disposed) timer = window.setTimeout(connect, 2000);
+        return;
+      }
+      if (disposed) return;
       socket = new WebSocket("ws://" + location.host + "/api/events");
-      socket.onopen = () => socket.send(sessionStorage.getItem("studio-capability") ?? "");
+      const connection = socket;
+      connection.onopen = () => connection.send(capability);
       let seq = -1;
       socket.onmessage = (event) => {
         const data: Snapshot = JSON.parse(event.data);
@@ -34,7 +44,7 @@ export function BatchConnection() {
       };
     }
     connect();
-    return () => { disposed = true; clearTimeout(timer); socket.close(); };
+    return () => { disposed = true; clearTimeout(timer); socket?.close(); };
   }, []);
   return null;
 }
@@ -52,12 +62,13 @@ export function JobList() {
     try { setError(""); await f(); } catch (e) { setError(String(e)); }
   }
   return <section aria-label="Batch history" className="batch-history">
-    <h2>Batch history</h2>
+    <div className="batch-section-heading"><h2>Batch history</h2><span className="muted">{connected ? "Queue connected" : "Queue disconnected"}</span></div>
     {!connected && <p role="status">Connecting to the queue…</p>}
     {connected && !jobs.length && <p>Your queued and completed batches will appear here.</p>}
     {error && <p role="alert">{error}</p>}
     {jobs.map(job => <article key={job.id}>
-      <strong>{job.title}</strong><span>{job.state.replaceAll("_", " ")} · {job.done} of {job.total} exported</span>
+      <div className="batch-job-heading"><strong>{job.title}</strong><span className="batch-job-state">{job.state.replaceAll("_", " ")}</span></div>
+      <span className="muted">{job.done} of {job.total} exported</span>
       <progress aria-label={job.title} value={job.done} max={job.total} />
       {job.state === "running" && <small>{job.done ? Math.ceil(job.seconds / job.done * (job.total - job.done)) + " s remaining" : "Estimating time remaining…"}</small>}
       {job.done > 0 && <small>{job.seconds.toFixed(1)} s rendering · {(job.done * 60 / Math.max(.001, job.seconds)).toFixed(1)} images/min</small>}
@@ -103,7 +114,9 @@ export function BatchStudio() {
   const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const csv = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState(0);
+  const [filter, setFilter] = useState("");
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const operation = useEditor(s => s.operation);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -117,20 +130,42 @@ export function BatchStudio() {
     setBusy(true); setError("");
     try { await f(); } catch (e) { setError(String(e)); } finally { setBusy(false); }
   }
-  return <div className="batch-pane"><fieldset disabled={busy}><legend>Prepare outputs</legend>
+  function go(next: number) {
+    setStep(next);
+    window.requestAnimationFrame(() => stepHeading.current?.focus());
+  }
+  const assetById = new Map(assets.map(asset => [asset.id, asset]));
+  const visibleItems = items.map((item, index) => ({ item, index })).filter(({ item }) => item.name.toLowerCase().includes(filter.toLowerCase()));
+  return <div className="batch-pane">
+    <p className="batch-intro muted">One template. A folder of artwork. A batch of finished mockups.</p>
+    <nav className="batch-steps" aria-label="Batch preparation">
+      {["Artwork", "Review outputs", "Export"].map((label, index) => <button key={label}
+        aria-current={step === index ? "step" : undefined} disabled={busy || (index > 0 && !items.length)} onClick={() => go(index)}>
+        <span className="batch-step-number">{step > index ? <Check size={16} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
+      </button>)}
+    </nav>
+    <fieldset className="batch-workbench" disabled={busy} aria-busy={busy}>
+    <legend className="sr-only">Prepare outputs</legend>
+    <div className="batch-step-heading"><h2 ref={stepHeading} tabIndex={-1}>{["Start with your artwork", `${items.length} prepared ${items.length === 1 ? "output" : "outputs"}`, "Set up your export"][step]}</h2>
+      <p className="muted">{["Choose a room template, then add the images you want to place in it.", "Check the artwork and output names before choosing your export settings.", "Choose a format and size, then check the first mockup before queuing."][step]}</p></div>
+    <div hidden={step !== 0} className="batch-artwork">
     <label>Template<select value={selected} onChange={e => { setSelected(e.target.value); setMapping({}); }}>
-      <option value="">Choose a saved template</option>{library.data?.map(t => <option key={t.templateId} value={t.templateId}>{t.title} · v{t.revision}</option>)}</select></label>
+      <option value="">{library.isPending ? "Loading saved templates…" : "Choose a saved template"}</option>{library.data?.map(t => <option key={t.templateId} value={t.templateId}>{t.title} · v{t.revision}</option>)}</select></label>
     {library.error && <p role="alert">{library.error.message}</p>}
     {revision.error && <p role="alert">{revision.error.message}</p>}
     {library.data?.length === 0 && <p><a href="#templates">Save a template</a> to start mapping artwork.</p>}
-    {revision.data && template && slots.length > 0 && <div>
-      <button disabled={items.length >= 2000 || operation?.state === "running"}
-        onClick={() => folderInput.current?.click()}>Add folder of images</button>
-      {slots.length > 1 && <p>Each output uses one folder image across all artwork slots.</p>}
+    <div className="batch-folder">
+      <FolderOpen size={32} strokeWidth={1.5} aria-hidden="true" />
+      <h3>Bring the whole collection</h3>
+      <p className="muted">Each image becomes a separate mockup. Output names follow your filenames.</p>
+      <button className="primary" disabled={!revision.data || !template || !slots.length || items.length >= 2000 || operation?.state === "running"}
+        onClick={() => folderInput.current?.click()}><FolderOpen size={16} aria-hidden="true" />Add folder of images</button>
+      <small className="muted">Up to 2,000 outputs per batch{items.length > 0 && ` · ${items.length} prepared`}</small>
+      {slots.length > 1 && <p className="muted">Each output uses one folder image across all artwork slots.</p>}
       <input hidden type="file" multiple ref={folderInput} {...{ webkitdirectory: "" }} onChange={e => {
         const files = Array.from(e.target.files ?? []);
         e.target.value = "";
-        if (!files.length) return;
+        if (!files.length || !template) return;
         void run(async () => {
           files.sort((a, b) => a.webkitRelativePath.localeCompare(b.webkitRelativePath, undefined, { numeric: true }));
           const imported = await useEditor.getState().uploadFolder(files, 2000 - items.length);
@@ -149,44 +184,66 @@ export function BatchStudio() {
           setItems([...items, ...rows]);
         });
       }} />
-    </div>}
+    </div>
+    <details className="batch-manual"><summary>Add an individual output</summary><div className="batch-manual-fields">
     {revision.data && slots.map(s => <label key={s.id}>{s.label}<select value={choices[s.id]} onChange={e => setMapping({ ...mapping, [s.id]: e.target.value })}>
       <option value="">Choose artwork</option>{assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>)}
     <label>Output name<input value={name} maxLength={96} onChange={e => setName(e.target.value)} /></label>
     <div className="batch-actions"><button disabled={!template || !revision.data || !name || !slots.length || Object.values(choices).some(v => !v) || items.length >= 2000}
       onClick={() => { reset(); setItems([...items, { name, templateId: selected, revision: template!.revision, mapping: choices }]); setName("mockup-" + String(items.length + 2).padStart(3, "0")); }}>Add output</button>
-      <button onClick={() => csv.current?.click()}>Import mapping CSV</button>
-      <input hidden type="file" accept=".csv" ref={csv} onChange={e => {
-        const file = e.target.files?.[0]; e.target.value = "";
-        if (file) void run(async () => {
-          if (file.size > 1000000) throw Error("CSV exceeds 1 MB.");
-          const rows = await json<Item[]>("/jobs/csv", body("POST", { csv: await file.text() }));
-          if (items.length + rows.length > 2000) throw Error("Limit each batch to 2,000 outputs.");
-          reset(); setItems([...items, ...rows]);
-        });
-      }} /></div>
-    <details><summary>CSV columns and identifiers</summary><p>set_id,template_id,revision,slot_id,artwork_path,output_name</p>
-      <p>Use an imported artwork filename or hash. Repeat the set and output name for each slot.</p>
-      {template && <p>{template.templateId} · revision {template.revision} · slots {slots.map(s => s.id).join(", ")}</p>}</details>
-    {items.length > 0 && <><h2>{items.length} prepared {items.length === 1 ? "output" : "outputs"}</h2>
-      <ol className="batch-items">{items.map((item, i) => <li key={i}>{item.name}<button aria-label={"Remove " + item.name} onClick={() => { reset(); setItems(items.filter((_, j) => j !== i)); }}>Remove</button></li>)}</ol>
+    </div></div></details>
+    </div>
+    <div hidden={step !== 1} className="batch-review">
+      <label className="batch-search">Find an output<input type="search" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search output names" /></label>
+      <div className="batch-output-list" tabIndex={0} role="region" aria-label="Prepared outputs">
+        <table><thead><tr><th scope="col">Artwork / output name</th><th scope="col">Template</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+          <tbody>{visibleItems.map(({item, index}) => <tr key={index}>
+            <td><div className="batch-output-art"><LocalThumbnail path={`/assets/${Object.values(item.mapping)[0]}/thumbnail`} label="" className="batch-art-thumbnail" />
+              <div><strong>{item.name}</strong><small className="muted">{Object.values(item.mapping).map(id => assetById.get(id)?.name ?? "Imported artwork").join(", ")}</small></div></div></td>
+            <td><span>{library.data?.find(t => t.templateId === item.templateId)?.title ?? "Saved template"}</span><small className="muted">Revision {item.revision}</small></td>
+            <td><button aria-label={"Remove " + item.name} onClick={() => {
+              reset(); setItems(items.filter((_, j) => j !== index));
+              if (items.length === 1) { setFilter(""); go(0); }
+              else go(1);
+            }}><Trash2 size={15} aria-hidden="true" /><span className="batch-remove-label">Remove</span></button></td>
+          </tr>)}</tbody></table>
+        {!visibleItems.length && <p className="batch-no-results muted">No outputs match “{filter}”.</p>}
+      </div>
+      <p className="muted">{items.length} of 2,000 outputs prepared. Remove any images you don’t need, or go back to add more.</p>
+    </div>
+    <div hidden={step !== 2} className="batch-export">
+      <div className="batch-export-settings">
       <label>Batch title<input maxLength={100} value={title} onChange={e => { reset(); setTitle(e.target.value); }} /></label>
       <label>File format<select value={format} onChange={e => { reset(); setFormat(e.target.value); }}>
         <option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
       <label>Output size<select value={longEdge} onChange={e => { reset(); setLongEdge(Number(e.target.value)); }}>
         <option value={0}>Original room dimensions</option><option value={1440}>1440 px long edge</option><option value={3840}>4K · 3840 px long edge</option></select></label>
-      {!plan && <button className="primary" disabled={!title.trim()} onClick={() => void run(async () => {
+      <p className="muted">Artwork keeps its original proportions. Size applies to the finished room image.</p>
+      </div>
+      <figure className="batch-preview-surface">
+        {plan ? <><img className="batch-preview" src={preview} alt="First output preview" /><figcaption>First output · {plan.files[0]}</figcaption></> :
+          <div className="batch-preview-empty"><ImageIcon size={36} strokeWidth={1.5} aria-hidden="true" /><h3>Your first mockup appears here</h3><p className="muted">Check outputs to render a preview and confirm the destination and disk budget.</p></div>}
+      </figure>
+      {plan && <div className="batch-preflight"><div className="batch-section-heading"><h3>Ready to queue</h3><span>{plan.files.length} files · allow {Math.ceil(plan.estimatedBytes / 1048576)} MiB</span></div>
+        {plan.upscaled && <p className="batch-warning">The room background will be upscaled.</p>}
+        <p className="muted">Output folder</p><p className="batch-path">{plan.folder}</p></div>}
+    </div>
+    <div className="batch-step-footer"><span className="muted">{items.length ? `${items.length} ${items.length === 1 ? "output" : "outputs"} prepared` : "Add artwork to get started"}</span><div className="batch-actions">
+      {step > 0 && <button onClick={() => go(step - 1)}><ArrowLeft size={15} aria-hidden="true" />Back</button>}
+      {step < 2 && <button className="primary" disabled={!items.length} onClick={() => go(step + 1)}>{step === 0 ? "Review outputs" : "Continue to export"}<ArrowRight size={15} aria-hidden="true" /></button>}
+      {step === 2 && !plan && <button className="primary" disabled={!title.trim() || !items.length} onClick={() => void run(async () => {
         const summary = await json<Plan>("/jobs/preflight", body("POST", payload));
         const blob = await (await request("/jobs/preview", body("POST", payload))).blob();
         setPreview(URL.createObjectURL(blob)); setPlan(summary);
       })}>Check outputs</button>}
-      {plan && <><img className="batch-preview" src={preview} alt="First output preview" />
-        <p>{plan.files.length} files · allow {Math.ceil(plan.estimatedBytes / 1048576)} MiB{plan.upscaled && " · background upscaled"}</p><p>{plan.folder}</p>
+      {step === 2 && plan && <>
         <button className="primary" onClick={() => void run(async () => {
-          await request("/jobs", body("POST", payload)); reset(); setItems([]); setId(crypto.randomUUID());
-        })}>Queue batch</button></>}</>}
+          await request("/jobs", body("POST", payload)); reset(); setItems([]); setId(crypto.randomUUID()); setFilter(""); go(0);
+        })}>Queue batch<ArrowRight size={15} aria-hidden="true" /></button></>}
+      </div></div>
     </fieldset>
-    {operation?.name === "Importing folder" && operation.state === "running" && <div>
+    {busy && operation?.name !== "Importing folder" && <p role="status" className="batch-feedback">{plan ? "Queuing batch…" : "Checking outputs and rendering preview…"}</p>}
+    {operation?.name === "Importing folder" && operation.state === "running" && <div className="batch-feedback">
       <span role="status">{operation.detail}</span>
       <button onClick={useEditor.getState().cancelImport}>Stop folder import</button>
     </div>}

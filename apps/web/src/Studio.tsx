@@ -10,7 +10,8 @@ import { EditorCanvas, Placement, Sources } from "./Editor";
 import { useEditor } from "./editorState";
 import { Divider } from "./Shell";
 import { TemplateLibrary } from "./Templates";
-import { ModelStatus, Scenes } from "./Scenes";
+import { Scenes } from "./Scenes";
+import { SystemCentre } from "./SystemCentre";
 import { useAppearance, type Appearance } from "./theme";
 import { useWallInspection } from "./wallLayout";
 import "./studio.css";
@@ -76,11 +77,6 @@ export function Studio() {
   });
   const readiness = service.error ? undefined : service.data;
   const connectionError = service.error?.message;
-  const diagnostics = useQuery({
-    queryKey: ["windows-diagnostics"],
-    queryFn: () => json<Record<string, unknown>>("/system"),
-    enabled: Boolean(readiness?.diagnosticsAvailable && page === "system"),
-  }).data;
   useEffect(() => {
     const navigate = () => setPage(currentPage());
     addEventListener("hashchange", navigate);
@@ -156,26 +152,8 @@ export function Studio() {
         {page === "templates" && <TemplateLibrary />}
         {page === "batch" && <BatchStudio />}
         {page === "scenes" && <Scenes />}
-        {page === "system" && <section className="diagnostics" aria-label="Readiness">
-          <h2>Local readiness</h2>
-          <dl>
-            <div><dt>Core service</dt><dd>{readiness ? "Ready" : connectionError ? "Disconnected" : "Connecting"}</dd></div>
-            <div><dt>Scene generation</dt><dd>Optional · not configured</dd></div>
-            <div><dt>Windows diagnostics</dt><dd>{readiness?.diagnosticsAvailable ? "Report available" : "Report not collected"}</dd></div>
-          </dl>
-          {connectionError && <p className="error-text" role="alert">{connectionError}</p>}
-          <button onClick={() => void service.refetch()}>Refresh readiness</button>
-          {diagnostics && <dl aria-label="Detected Windows hardware">
-            {[
-              ["Windows", diagnostics.os], ["System memory (GiB)", diagnostics.memoryGiB],
-              ["Free disk (GiB)", diagnostics.diskFreeGiB], ["Python", diagnostics.python],
-              ["Renderer versions", diagnostics.renderer], ["Log folder", diagnostics.logDirectory],
-            ].map(([key, value]) => value != null && <div key={String(key)}><dt>{String(key)}</dt><dd>{String(value)}</dd></div>)}
-            {Array.isArray(diagnostics.adapters) && diagnostics.adapters.map((adapter: { Name: string; DriverVersion: string }) =>
-              <div key={adapter.Name}><dt>{adapter.Name}</dt><dd>{adapter.DriverVersion}</dd></div>)}
-          </dl>}
-          <ModelStatus />
-        </section>}
+        {page === "system" && <SystemCentre readiness={readiness} connectionError={connectionError}
+          checking={service.isFetching} refresh={service.refetch} />}
       </main>
       {page === "editor" && <>
         <Divider side="right" width={right} onChange={setRight} />

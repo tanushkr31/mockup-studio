@@ -1,5 +1,43 @@
 # Mockup Studio status
 
+## Commit verification · Studio updates and session recovery
+
+- Verified all pending Batch Studio, Scene Studio, System Centre, appearance and session-recovery changes together for the owner's requested commit/push. All 16 backend tests, Ruff, frontend ESLint and TypeScript/production build passed. Removed trailing blank lines in the scene browser test. Prior rendered/browser checks are recorded below; existing bundle-size and Starlette warnings remain.
+- No commit blocker. Optional real GPU/model validation and a second Windows machine remain unverified. Next suggested ID remains T17; no new implementation task started.
+
+## T04 follow-up · Existing-tab session recovery
+
+- Fixed expired launch keys in [API authentication](../backend/mockup_studio/app.py), [browser requests](../apps/web/src/api.ts) and [batch connection](../apps/web/src/Batch.tsx). Plain links renew through a same-origin, custom-header endpoint; rejected API requests retry once. Launcher fragments opened in the same tab are consumed and reload the UI. Host/Origin checks, token authentication, no-store responses and denied framing remain. README records the behavior.
+- Four foundation/mockup tests and Ruff passed; TypeScript/production build, ESLint and diff checks passed. Both [Edge session checks](../apps/web/tests/session.spec.ts) passed, including an actual service restart with the same tab, expired/missing keys, same-tab launcher navigation and WebSocket snapshots. Initial browser attempt could not reach the sandbox-only service; reran successfully with a temporary loopback service outside isolation. Existing bundle-size and Starlette warnings remain.
+- Gracefully restarted the owner's idle source Studio and reopened its existing Chrome tab at the plain loopback address; observed **Local service ready** and the saved draft. Separate offline bundles were not refreshed. No blocker; next suggested ID remains T17. Stopped at this T04 fix gate.
+
+## T03 follow-up · Appearance dropdown polish
+
+- Updated [shared styles](../apps/web/src/studio.css) so Appearance reuses Placement's native customizable menu: rounded themed surface, spaced options, selected checkmark and blue selection. Header hover/focus stays legible; native selection and fallback remain intact. [Design guidance](../DESIGN.md) records the pattern.
+- TypeScript/production build, ESLint and diff checks passed. Edge appearance workflow passed across all six routes, persistence, System changes and unchanged preview pixels. Focused open-menu checks passed in both themes at 1440/390 px, including keyboard selection, Escape and overflow; inspected desktop/mobile captures. Impeccable detector returned no findings; finish review: ship. Edge required running the test browser and temporary loopback service outside the sandbox. Existing bundle-size warning remains.
+- No blocker. Built source UI; installed/offline copies were not refreshed. Next suggested ID remains T17; stopped at this T03 follow-up gate.
+
+## T03 follow-up · Light and Dark across all pages
+
+- Confirmed the shared Appearance setting applies to Layout Designer, Assets, Templates, Batch Studio, Scene Studio and System Centre. Light/Dark choices persist across navigation and reload; System follows Windows. Promoted placeholder contrast styling to shared [CSS](../apps/web/src/studio.css), preserving existing design tokens.
+- Added the [all-page Edge check](../apps/web/tests/appearance.spec.ts): passed both themes at 1440/390 px, saved choices, opposite OS preference, System changes, and identical artwork canvas pixels. Reviewed rendered desktop/mobile captures. TypeScript/production build, ESLint, design detector (no findings) and diff checks passed. Existing bundle-size warning remains; no blocker. Source build updated; separate installed/offline copies were not refreshed. Next release validation remains T17; stopped at the T03 follow-up gate.
+
+## T14 follow-up · System Centre redesign
+
+- [System Centre](../apps/web/src/SystemCentre.tsx) now leads with readiness and model selection/capabilities beside grouped GPU, storage and diagnostics. Explicit download review, durable installation, cancellation, resume and integrity checks use the [pinned installer](../backend/mockup_studio/model_install.py). Installed selections open Scene Studio. Preserved Workshop Desk tokens; [surface decision](../.impeccable/surfaces/apps-web-src-systemcentre-tsx.md), README and generated API contracts record the change.
+- All **15 backend tests**, Ruff, frontend ESLint and TypeScript/production build passed. [Edge workflow](../apps/web/tests/system.spec.ts) passed model selection, explicit consent, cancel/resume, scene handoff and error/offline states at 1440/390 px; inspected light/dark/mobile captures. Impeccable detector returned no findings; independent finish review: **ship**. Generic fold capture could not cross the per-launch token redirect; verified the route with authenticated Edge instead. Existing bundle-size and Starlette warnings remain.
+- Full-size downloads, actual GPU inference and a second Windows machine remain unverified; no redesign blocker. Source UI built; restart the source service for new installation endpoints. Separate installed/offline copies were not refreshed. Next release validation remains **T17**; stopped at the T14 follow-up gate.
+
+## T16 follow-up · Scene Studio redesign
+
+- [Scene Studio](../apps/web/src/Scenes.tsx) leads with eight keyboard-accessible preset choices, grouped setup and a large background review area with variant thumbnails. References remain optional and fixtures are labelled. Added queue progress, cancel/retry controls and result-loading recovery. [Styles](../apps/web/src/studio.css), the [surface brief](../.impeccable/surfaces/apps-web-src-scenes-tsx.md) and [ImportButton](../apps/web/src/Assets.tsx) support this scoped change; inherited design tokens remain intact.
+- TypeScript/production build, ESLint and diff checks passed. The [Edge scene workflow](../apps/web/tests/scenes.spec.ts) passed preset keyboard selection, validation, three variants, dismissal/reload, reference import and template approval at 1440 and 390 px. Inspected light/dark/mobile captures; Impeccable detector returned no findings and independent finish review returned **ship**. Existing bundle-size warning remains. Real GPU inference and a second Windows machine remain unverified; no redesign blocker. Source UI built; separate installed/offline copies were not refreshed. Next release validation remains T17.
+
+## T12 follow-up · Focused Batch Studio redesign
+
+- [Batch Studio](../apps/web/src/Batch.tsx) now follows Artwork → Review outputs → Export, with folder-first preparation, optional individual mapping, searchable thumbnail rows and a larger preflight preview. Removed CSV controls at the owner's request. [Styles](../apps/web/src/studio.css), [workflow guide](../README.md) and the [surface decision](../.impeccable/surfaces/apps-web-src-batch-tsx.md) record this scoped change; inherited design tokens stay intact.
+- TypeScript, production build, ESLint and diff checks passed. The [Edge workflow](../apps/web/tests/batch.spec.ts) passed import, navigation/focus, preview invalidation, queue/reload/download and 43-image review/search/removal at 1280 and 390 px. Inspected light/dark captures; fixed dark placeholder contrast after Impeccable review. Detector returned no findings. Existing bundle-size warning remains; no task blocker. Built source UI only; separate installed/offline copies were not refreshed. Next release validation remains T17.
+
 ## Commit verification · Current Studio delivery
 
 - Verified the pending batch, scene, finishing-layer, import and editor changes together before committing. All 12 backend tests, Ruff, frontend ESLint and TypeScript passed. The existing Starlette test-client deprecation warning remains. Next release validation remains T17.

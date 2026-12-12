@@ -9,6 +9,37 @@ from mockup_studio.db import open_database
 from sqlalchemy import text
 
 
+def test_session_refresh_is_local_and_survives_restart(tmp_path):
+    for token in ("first-launch", "second-launch"):
+        with TestClient(create_app(tmp_path, token), base_url="http://127.0.0.1:8765") as client:
+            assert client.get("/api/session").status_code == 403
+            headers = {"X-Studio-Session": "refresh", "Sec-Fetch-Site": "same-origin"}
+            for foreign in (
+                {"Sec-Fetch-Site": "cross-site"},
+                {"Sec-Fetch-Site": "same-site"},
+                {"Origin": "https://foreign.invalid"},
+                {"Origin": "null"},
+                {"Host": "foreign.invalid:8765"},
+            ):
+                assert client.get("/api/session", headers={**headers, **foreign}).status_code in (400, 403)
+            response = client.get("/api/session", headers=headers)
+            assert response.json() == {"token": token}
+            assert response.headers["cache-control"] == "no-store"
+            assert "access-control-allow-origin" not in response.headers
+            auth = {"Authorization": f"Bearer {response.json()['token']}"}
+            assert client.get("/api/readiness", headers=auth).status_code == 200
+            assert client.get("/api/readiness", headers={"Authorization": "Bearer expired"}).status_code == 401
+            assert client.put("/api/draft", headers=auth, json={}).status_code == 403
+
+    with TestClient(create_app(tmp_path, "dev-launch", dev=True),
+                    base_url="http://127.0.0.1:8765") as client:
+        response = client.get("/api/session", headers={
+            "X-Studio-Session": "refresh", "Origin": "http://127.0.0.1:5173",
+            "Sec-Fetch-Site": "same-site",
+        })
+        assert response.json() == {"token": "dev-launch"}
+
+
 def test_local_health_and_upgrade(tmp_path):
     previous = tmp_path / "previous"
     engine = open_database(previous)

@@ -11,7 +11,7 @@ export function ImportButton({ title, source, primary = false }: {
   const upload = useEditor((state) => state.upload);
   const busy = useEditor((state) => state.operation?.state === "running" || !state.draft);
   return <>
-    <button className={primary ? "primary" : ""} disabled={busy} onClick={() => input.current?.click()}>
+    <button type="button" className={primary ? "primary" : ""} disabled={busy} onClick={() => input.current?.click()}>
       <Upload size={15} aria-hidden="true" />{title}
     </button>
     <input type="file" hidden ref={input} accept="image/png,image/jpeg,image/webp"

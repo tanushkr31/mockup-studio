@@ -17,6 +17,8 @@ from .batches import Scheduler, snapshot
 from .batches import router as batch_router
 from .contracts import REPO, Health, Readiness
 from .db import migrate, open_database
+from .model_install import Installation
+from .model_install import router as model_install_router
 from .rendering import router as render_router
 from .scenes import router as scene_router
 from .templates import router as template_router
@@ -51,7 +53,11 @@ def create_app(
             app.state.engine = engine
             app.state.scheduler = Scheduler(root, engine)
             with app.state.scheduler.active():
-                yield
+                app.state.model_install = Installation(root)
+                try:
+                    yield
+                finally:
+                    app.state.model_install.close()
         finally:
             engine.dispose()
 
@@ -69,12 +75,21 @@ def create_app(
     async def authenticate(request: Request, call_next):
         if request.headers.get("host") != host:
             return error(400, "invalid_host", "Open Mockup Studio on its launcher address.")
-        if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        if request.url.path == "/api/session":
+            # Only Studio JavaScript may refresh a launch capability. A foreign
+            # page cannot forge Fetch Metadata or send this header without CORS.
+            origin = request.headers.get("origin")
+            trusted = origin in origins if origin else (
+                request.headers.get("sec-fetch-site") == "same-origin"
+            )
+            if request.headers.get("x-studio-session") != "refresh" or not trusted:
+                return error(403, "invalid_origin", "Refresh the session from the Studio window.")
+        elif request.url.path.startswith("/api/") and request.url.path != "/api/health":
             if request.method not in {"GET", "HEAD"} and request.headers.get("origin") not in origins:
                 return error(403, "invalid_origin", "Open this action from the Studio window.")
             provided = request.headers.get("authorization", "")
             if not provided.isascii() or not compare_digest(provided, f"Bearer {token}"):
-                return error(401, "invalid_session", "Open the current Studio link from start.ps1.")
+                return error(401, "invalid_session", "Studio session expired. Reload Studio to reconnect.")
             if request.method == "POST" and request.url.path in {
                 "/api/jobs", "/api/jobs/csv", "/api/jobs/preflight", "/api/jobs/preview", "/api/scenes"
             }:
@@ -109,6 +124,10 @@ def create_app(
     def health() -> Health:
         return Health(status="ok")
 
+    @app.get("/api/session", include_in_schema=False)
+    def session():
+        return {"token": token}
+
     @app.get("/api/readiness")
     def readiness(request: Request) -> Readiness:
         with request.app.state.engine.connect() as connection:
@@ -127,6 +146,7 @@ def create_app(
 
     ui = REPO / "apps/web/dist"
     app.include_router(assets_router)
+    app.include_router(model_install_router)
     app.include_router(render_router)
     app.include_router(template_router)
     app.include_router(batch_router)

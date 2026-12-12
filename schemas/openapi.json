@@ -154,6 +154,72 @@
         }
       }
     },
+    "/api/model-install": {
+      "get": {
+        "summary": "Status",
+        "operationId": "status_api_model_install_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Install",
+        "operationId": "install_api_model_install_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model-install/cancel": {
+      "post": {
+        "summary": "Cancel",
+        "operationId": "cancel_api_model_install_cancel_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/layout/check": {
       "post": {
         "summary": "Check Layout",
@@ -3440,6 +3506,29 @@
           "status"
         ],
         "title": "Health"
+      },
+      "InstallRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "sd15",
+              "sdxl"
+            ],
+            "title": "Model"
+          },
+          "acceptDownload": {
+            "type": "boolean",
+            "const": true,
+            "title": "Acceptdownload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "acceptDownload"
+        ],
+        "title": "InstallRequest"
       },
       "Output": {
         "properties": {
