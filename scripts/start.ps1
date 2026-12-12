@@ -19,19 +19,42 @@ try {
     $state = $null
     if (Test-Path -LiteralPath $statePath) {
         $saved = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
-        if (Get-StudioProcess $saved) { $state = $saved }
+        if (Get-StudioProcess $saved $python) { $state = $saved }
     }
     if (!$state) {
         $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
-        try { $listener.Start() } catch { throw "Port $Port is in use. Choose a different -Port." }
-        finally { $listener.Stop() }
+        $listener.ExclusiveAddressUse = $true
+        $bindFailed = $false
+        try {
+            $listener.Start()
+        } catch [Net.Sockets.SocketException] {
+            if ($_.Exception.GetBaseException().SocketErrorCode -notin 'AddressAlreadyInUse','AccessDenied') { throw }
+            $bindFailed = $true
+        } finally {
+            $listener.Stop()
+        }
+
+        # Windows can allow a loopback bind while a wildcard listener is active.
+        $addresses = '127.0.0.1','0.0.0.0','::ffff:127.0.0.1'
+        if ($bindFailed) { $addresses += '::' }
+        $listeners = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+            Where-Object { $_.LocalAddress -in $addresses }
+        $owners = $listeners | Where-Object { $_.OwningProcess -gt 4 } |
+            Select-Object -ExpandProperty OwningProcess -Unique
+        if ($owners) {
+            $commands = ($owners | ForEach-Object { "  Stop-Process -Id $_" }) -join "`n"
+            throw "Port $Port is in use. To stop a process you recognize, run its PowerShell command.`n$commands`nYou can also choose a different -Port."
+        }
+        if ($bindFailed -or $listeners) {
+            throw "Port $Port is unavailable. No stoppable listener was identified. Choose a different -Port."
+        }
         $env:MOCKUP_TOKEN = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
         $env:MOCKUP_DATA_ROOT = $root
         $env:MOCKUP_PORT = [string]$Port
         $env:PYTHONPATH = Join-Path $StudioRepo 'backend'
         $env:MOCKUP_DEV = if ($Developer) { '1' } else { '0' }
         $process = Start-Process -FilePath $python -ArgumentList '-m','mockup_studio.launch' -WorkingDirectory $StudioRepo -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $logs 'studio.log') -RedirectStandardError (Join-Path $logs 'studio-error.log')
-        $state = @{pid=$process.Id; started=$process.StartTime.ToUniversalTime().Ticks.ToString(); executable=$process.Path; port=$Port; token=$env:MOCKUP_TOKEN}
+        $state = @{pid=$process.Id; started=$process.StartTime.ToUniversalTime().Ticks.ToString(); executable=$python; port=$Port; token=$env:MOCKUP_TOKEN}
         $ready = $false
         $deadline = [DateTime]::UtcNow.AddSeconds(20)
         while ([DateTime]::UtcNow -lt $deadline -and !$process.HasExited) {
@@ -41,7 +64,7 @@ try {
             } catch { Start-Sleep -Milliseconds 250 }
         }
         if (!$ready) {
-            if (Get-StudioProcess ([pscustomobject]$state)) { Stop-Process -Id $state.pid }
+            if (Get-StudioProcess ([pscustomobject]$state) $python) { Stop-Process -Id $state.pid }
             throw "Studio did not become ready. Check the logs in $logs"
         }
         $state | ConvertTo-Json | Set-Content -LiteralPath "$statePath.tmp" -Encoding UTF8

@@ -25,7 +25,7 @@ type EditorState = {
   saveStatus: "idle" | "saving" | "saved" | "failed";
   format: ExportFormat;
   selectedSlot: string | null;
-  selectSlot: (id: string) => void;
+  selectSlot: (id: string | null) => void;
   assignArtwork: (artworkId: string | null) => void;
   setFormat: (format: ExportFormat) => void;
   load: () => Promise<void>;
@@ -46,6 +46,12 @@ let queuedSave = Promise.resolve();
 let saveRevision = 0;
 let uploadController: AbortController | undefined;
 
+export const defaultCornerPlacement = {
+  corners: [{ x: 0.407, y: 0.205 }, { x: 0.605, y: 0.205 },
+    { x: 0.605, y: 0.651 }, { x: 0.407, y: 0.651 }] as Layout["corners"],
+  fit: "contain", frame: "black", calibration: null,
+} as const;
+
 export function validCorners(points: Point[]) {
   return points.every((a, index) => {
     const b = points[(index + 1) % 4];
@@ -56,7 +62,7 @@ export function validCorners(points: Point[]) {
   });
 }
 
-export function activeSlot(wall: PhysicalWall, id: string | null) {
+export function activeSlot(wall: PhysicalWall, id: string | null): PhysicalWall["slots"][number] | undefined {
   return wall.slots.find((slot) => slot.id === id) ?? wall.slots[0];
 }
 
@@ -118,12 +124,13 @@ export const useEditor = create<EditorState>((set, get) => {
       const wall = draft?.wall;
       if (!wall) { update({ artworkId }); return; }
       const slot = activeSlot(wall, selectedSlot);
+      if (!slot) return;
       if (slot.groupId) {
         update({ wall: { ...wall, splitGroups: wall.splitGroups.map((group) =>
           group.id === slot.groupId ? { ...group, artworkId } : group) } });
       } else {
         const slots = wall.slots.map((item) => item.id === slot.id ? { ...item, artworkId } : item);
-        update({ wall: { ...wall, slots: slots as PhysicalWall["slots"] } });
+        update({ wall: { ...wall, slots } });
       }
     },
     setFormat: (format) => set({ format }),
@@ -193,9 +200,7 @@ export const useEditor = create<EditorState>((set, get) => {
         rememberAssets([room, poster]);
         get().update({
           backgroundId: room.id, artworkId: poster.id,
-          corners: [{ x: 0.407, y: 0.205 }, { x: 0.605, y: 0.205 },
-            { x: 0.605, y: 0.651 }, { x: 0.407, y: 0.651 }],
-          fit: "contain", frame: "black", calibration: null, wall: null,
+          ...defaultCornerPlacement, wall: null,
         });
       });
     },
@@ -224,7 +229,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
     async export() {
       const { draft, format } = get();
-      if (!draft?.backgroundId || (!draft.artworkId && !draft.wall)) return;
+      if (!draft?.backgroundId || !(draft.wall ? draft.wall.slots.length : draft.artworkId)) return;
       await operation("Exporting mockup", async () => {
         const response = await requestRender("format=" + format, draft);
         await download(response, "mockup." + (format === "jpeg" ? "jpg" : format));

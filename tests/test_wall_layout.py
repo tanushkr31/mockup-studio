@@ -130,3 +130,19 @@ def test_independent_mapping_and_explicit_layer_order(studio):
         assert image.getpixel((20, 20))[:3] == (255, 0, 0)
         assert image.getpixel((60, 25))[:3] == (0, 0, 255)
         physical["slots"].reverse()
+
+
+def test_empty_wall_saves_and_previews_but_cannot_export(studio):
+    room = upload(studio, image_bytes(Image.new("RGB", (101, 101), "black")), "room.png")
+    artwork = upload(studio, image_bytes(Image.new("RGB", (20, 20), "red")), "poster.png")
+    physical = wall([], width=100, height=100, calibrated=True)
+    draft = {**DEFAULT_LAYOUT, "backgroundId": room, "artworkId": artwork, "wall": physical}
+
+    assert studio.put("/api/draft", json=draft).status_code == 200
+    assert studio.get("/api/draft").json() == draft
+    inspection = studio.post("/api/layout/check", json=draft)
+    assert inspection.json() == {"slots": [], "obstacles": [], "issues": [], "missing": []}
+    preview = studio.post("/api/render?preview=true", json=draft)
+    assert preview.status_code == 200
+    assert Image.open(io.BytesIO(preview.content)).getpixel((50, 42))[:3] == (0, 0, 0)
+    assert studio.post("/api/render", json=draft).status_code == 422

@@ -30,8 +30,8 @@ button, .button, select, input:not([type=file]) {
   border-radius: 6px; min-height: 34px; padding: 6px 10px;
 }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; text-decoration: none; }
-button:hover:not(:disabled), .button:hover { background: var(--selection); }
-button:disabled { cursor: default; opacity: .53; }
+button:hover:not(:disabled, [aria-disabled=true]), .button:hover { background: var(--selection); }
+button:is(:disabled, [aria-disabled=true]) { cursor: default; opacity: .53; }
 button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 button.primary:hover:not(:disabled) { filter: brightness(.91); background: var(--blue); }
 a { color: var(--blue); }
@@ -146,6 +146,24 @@ p { max-width: 68ch; }
 .tool-group { display: flex; align-items: center; gap: 4px; }
 .tool-group .icon-button { width: 34px; height: 33px; min-height: 33px; }
 .tool-group [aria-pressed=true] { color: var(--blue); background: var(--selection); }
+.canvas-shortcuts { position: relative; margin-left: 4px; }
+.canvas-shortcuts summary {
+  cursor: pointer; border: 1px solid var(--control); border-radius: 6px;
+  background: var(--panel); padding: 6px 8px; font-weight: 600;
+}
+.canvas-shortcuts summary:hover, .canvas-shortcuts[open] summary { background: var(--selection); }
+.canvas-shortcuts dl {
+  position: absolute; z-index: 2; inset-block-start: calc(100% + 4px); inset-inline-start: -76px;
+  width: min(310px, calc(100vw - 32px)); margin: 0; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  box-shadow: 0 4px 12px #0002;
+}
+.canvas-shortcuts dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding-block: 4px; }
+.canvas-shortcuts dd { margin: 0; font-size: 12px; }
+.canvas-shortcuts kbd {
+  font: inherit; color: var(--muted); padding: 1px 4px;
+  background: var(--work); border: 1px solid var(--line); border-radius: 4px;
+}
 .zoom-readout { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; min-width: 42px; }
 .canvas-panel { margin-bottom: 0; min-height: min(60vh, 640px); }
 .canvas-stage { position: absolute; inset: 0; }
@@ -160,6 +178,29 @@ p { max-width: 68ch; }
 .placement > p { font-size: 13px; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .field-row select { width: 55%; min-width: 88px; }
+.placement select { max-width: 100%; }
+.placement select:hover:not(:disabled) { border-color: var(--blue); cursor: pointer; }
+@supports (appearance: base-select) {
+  .placement select, .placement select::picker(select) { appearance: base-select; }
+  .placement select { gap: 8px; }
+  .placement select::picker-icon { color: var(--muted); flex-shrink: 0; }
+  .placement select:open { border-color: var(--blue); }
+  .placement select::picker(select) {
+    inline-size: max(anchor-size(width), min(12rem, calc(100vw - 24px)));
+    max-block-size: min(20rem, 45dvh); overflow: auto;
+    margin-block: 4px; padding: 4px;
+    background: var(--panel); color: var(--text); border: 1px solid var(--control); border-radius: 6px;
+    box-shadow: 0 4px 12px #0002;
+  }
+  .placement select option {
+    min-height: 34px; padding: 6px 8px; border-radius: 4px; white-space: normal; overflow-wrap: anywhere;
+  }
+  .placement select option:is(:checked, :hover, :focus-visible) { background: var(--selection); }
+  .placement select option:checked { color: var(--blue); }
+  .placement select option:focus-visible { outline-offset: -2px; }
+  .placement select option::checkmark { flex-shrink: 0; }
+  .placement select optgroup { padding: 4px 0 0; border-top: 1px solid var(--line); }
+}
 .placement :disabled:not(button) { opacity: .64; }
 .positions legend { padding: 0; font-weight: 650; margin-bottom: 10px; }
 .corner-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(46px,58px) minmax(46px,58px); align-items: center; gap: 6px; padding: 4px; border: 1px solid transparent; border-radius: 5px; }

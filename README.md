@@ -45,7 +45,17 @@ The launcher opens your browser at `http://127.0.0.1:8765` with a session token.
 3. Choose a fit and frame, select PNG, JPEG or WebP, and click **Export**. The editor saves the draft locally.
 4. Use **Save template** to keep the layout. Open **Templates** to reopen a saved revision or import and export a `.mockup` package. Use **Assets** to reuse imported images.
 
-Batch rendering and AI scene generation are planned features.
+## Generate multiple mockups from an imported template
+
+Automatic batch rendering is planned for T12–T13. In the current version, export each artwork or artwork set from the same template.
+
+1. Open **Templates**, click **Import package**, and select your `.mockup` file. If it is already in the library, use the existing entry.
+2. Find the imported template and click **Open in editor** to load its room and poster placement.
+3. Swap in the artwork for the first mockup. For a single poster, use **Replace poster** (or **Import poster** if the template has no artwork). For a wall layout, import images from **Assets** using **Import image**, return to the editor, and choose each image under **Placement** using **Slot artwork** for individual frames or **Group artwork** for a split design such as a triptych.
+4. Check the canvas, choose PNG, JPEG, or WebP under **Export format**, and click **Export**. Save each download with a distinct name so you can tell the results apart.
+5. Repeat steps 3–4 for each artwork or artwork set. The saved template stays available in **Templates** while you edit the draft.
+
+AI scene generation is also planned.
 
 ## Development checks
 

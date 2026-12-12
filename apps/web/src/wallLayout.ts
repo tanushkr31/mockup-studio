@@ -18,6 +18,8 @@ export const presets = {
 } as const;
 export type Preset = keyof typeof presets;
 
+export const defaultSlotSettings = { rotationDeg: 0, frame: "none", borderMm: 12, fit: "contain" } as const;
+
 export function outerSize(slot: WallSlot) {
   const border = slot.frame === "none" ? 0 : slot.borderMm;
   return { width: slot.artworkWidthMm + 2 * border, height: slot.artworkHeightMm + 2 * border };
@@ -38,7 +40,7 @@ export function makeWall(preset: Preset, draft: Layout): PhysicalWall {
   const slot = (index: number, xMm: number, yMm: number, artworkWidthMm: number,
                 artworkHeightMm: number): WallSlot => ({
     id: crypto.randomUUID(), label: `Slot ${index + 1}`, xMm, yMm, artworkWidthMm, artworkHeightMm,
-    frame: "none", borderMm: 12, rotationDeg: 0, fit: "contain",
+    ...defaultSlotSettings,
     artworkId: group ? null : draft.artworkId, groupId: group?.id ?? null,
   });
   const left = (span: number) => Math.max(0, (wall.widthMm - span) / 2);
@@ -59,7 +61,7 @@ export function makeWall(preset: Preset, draft: Layout): PhysicalWall {
     slots = [slot(0, left(width), top(height), width, height)];
   }
   return { ...wall, minGapMm: slots.length > 1 ? gap : 0, allowOverlap: false,
-    slots: slots as PhysicalWall["slots"], splitGroups: group ? [group] : [] };
+    slots, splitGroups: group ? [group] : [] };
 }
 
 export function useWallInspection() {

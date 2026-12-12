@@ -25,11 +25,12 @@ function Expand-StudioTool([string] $Url, [string] $Sha256, [string] $Folder) {
     Expand-Archive -LiteralPath $archive -DestinationPath $Folder -Force
 }
 
-function Get-StudioProcess($State) {
+function Get-StudioProcess($State, [string] $Python) {
+    $executable = if ($State.executable) { $State.executable } else { $Python }
     try {
         $process = Get-Process -Id $State.pid -ErrorAction Stop
         if ($process.StartTime.ToUniversalTime().Ticks.ToString() -eq $State.started -and
-            $process.Path -eq $State.executable) { return $process }
+            $process.Path -eq $executable) { return $process }
     } catch {
         return $null
     }

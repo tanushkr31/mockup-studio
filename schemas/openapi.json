@@ -406,7 +406,7 @@
                             },
                             "type": "array",
                             "maxItems": 24,
-                            "minItems": 1
+                            "minItems": 0
                           },
                           "obstacles": {
                             "items": {
@@ -853,7 +853,7 @@
                                 "groupId"
                               ]
                             },
-                            "minItems": 1,
+                            "minItems": 0,
                             "maxItems": 24
                           },
                           "obstacles": {
@@ -1286,7 +1286,7 @@
                                 "groupId"
                               ]
                             },
-                            "minItems": 1,
+                            "minItems": 0,
                             "maxItems": 24
                           },
                           "obstacles": {
@@ -1786,7 +1786,7 @@
                                     "groupId"
                                   ]
                                 },
-                                "minItems": 1,
+                                "minItems": 0,
                                 "maxItems": 24
                               },
                               "obstacles": {
@@ -2287,7 +2287,7 @@
                                     "groupId"
                                   ]
                                 },
-                                "minItems": 1,
+                                "minItems": 0,
                                 "maxItems": 24
                               },
                               "obstacles": {

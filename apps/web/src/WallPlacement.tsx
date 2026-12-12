@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import type { Asset } from "./contracts/asset";
 import type { Layout, PhysicalWall, SplitGroup, WallObstacle, WallSlot } from "./contracts/layout";
 import { activeSlot, useEditor } from "./editorState";
-import { makeWall, outerSize, paperSizes, presets, useWallInspection, type Preset } from "./wallLayout";
+import { defaultSlotSettings, makeWall, outerSize, paperSizes, presets, useWallInspection, type Preset } from "./wallLayout";
 
 export function WallPreset({ draft }: { draft: Layout }) {
   const [preset, setPreset] = useState<Preset>("independent");
@@ -19,7 +19,6 @@ export function WallPreset({ draft }: { draft: Layout }) {
     {draft.wall && <p className="muted">Applying a preset replaces the current slots and split groups.</p>}
     <div className="wall-actions">
       <button disabled={!draft.backgroundId}>{draft.wall ? "Apply preset" : "Start wall layout"}</button>
-      {draft.wall && <button type="button" onClick={() => update({ wall: null })}>Return to corner placement</button>}
     </div>
   </form>;
 }
@@ -53,9 +52,11 @@ function ArtworkSelect({ label, value, assets, onChange }: {
 }) {
   return <label className="wall-field">{label}
     <select value={value ?? ""} onChange={(event) => onChange(event.target.value || null)}>
-      <option value="">Choose artwork</option>
+      <option value="">No artwork</option>
       {value && !assets.some(({ id }) => id === value) && <option value={value}>Missing image</option>}
-      {assets.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
+      {!!assets.length && <optgroup label="Imported images">
+        {assets.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
+      </optgroup>}
     </select>
   </label>;
 }
@@ -193,45 +194,66 @@ export function WallPlacement({ draft, cornerFields }: { draft: Layout; cornerFi
   const { data, error } = useWallInspection();
   const issues = [...new Set(data?.issues)];
   const maxQuantity = 24 - wall.slots.length;
-  const group = wall.splitGroups.find(({ id }) => id === slot.groupId);
-  const index = wall.slots.indexOf(slot);
+  const group = wall.splitGroups.find(({ id }) => id === slot?.groupId);
+  const artworkId = group ? group.artworkId : slot?.artworkId ?? null;
+  const index = slot ? wall.slots.indexOf(slot) : -1;
+  const slotPicker = useRef<HTMLSelectElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
   const change = (patch: Partial<PhysicalWall>) => update({ wall: { ...wall, ...patch } });
-  const changeSlots = (slots: WallSlot[]) => change({ slots: slots as PhysicalWall["slots"],
-    splitGroups: wall.splitGroups.filter(({ id }) => slots.some(({ groupId }) => groupId === id)) });
-  const changeSlot = (patch: Partial<WallSlot>) => changeSlots(wall.slots.map((item) =>
-    item.id === slot.id ? { ...item, ...patch } : item));
+  const changeSlot = (patch: Partial<WallSlot>) => change({ slots: wall.slots.map((item) =>
+    item.id === slot?.id ? { ...item, ...patch } : item) });
   const changeGroup = (patch: Partial<SplitGroup>) => change({ splitGroups: wall.splitGroups.map((item) =>
     item.id === group?.id ? { ...item, ...patch } : item) });
 
+  function changeMembership(replacement: WallSlot | null, newGroup?: SplitGroup) {
+    let slots = [...wall.slots];
+    slots.splice(index, 1, ...(replacement ? [replacement] : []));
+    let splitGroups = [...wall.splitGroups];
+    if (group && slots.filter(({ groupId }) => groupId === group.id).length < 2) {
+      slots = slots.map((item) => item.groupId === group.id
+        ? { ...item, groupId: null, artworkId: group.artworkId } : item);
+      splitGroups = splitGroups.filter(({ id }) => id !== group.id);
+    }
+    if (newGroup) splitGroups.push(newGroup);
+    change({ slots, splitGroups });
+    if (!replacement) {
+      selectSlot((slots[index] ?? slots[index - 1])?.id ?? null);
+      (slots.length ? slotPicker : addButton).current?.focus();
+    }
+  }
+
   function addSlots(quantity: number) {
-    const outer = outerSize(slot);
+    const base = slot ?? makeWall("single", draft).slots[0];
+    const outer = outerSize(base);
     const gap = Math.max(30, wall.minGapMm);
-    let y = slot.yMm;
-    let x = Math.max(...wall.slots.map((item) => item.xMm + outerSize(item).width)) + gap;
-    let nextRow = Math.max(...wall.slots.map((item) => item.yMm + outerSize(item).height)) + gap;
+    let y = slot || quantity === 1 ? base.yMm : 0;
+    let x = slot ? Math.max(...wall.slots.map((item) => item.xMm + outerSize(item).width)) + gap
+      : quantity === 1 ? base.xMm : 0;
+    let nextRow = Math.max(y + outer.height, ...wall.slots.map((item) => item.yMm + outerSize(item).height)) + gap;
     const usedLabels = new Set(wall.slots.map(({ label }) => label));
     let labelNumber = 1;
     const added = Array.from({ length: quantity }, (): WallSlot => {
-      if (x + outer.width > wall.widthMm) { x = 0; y = nextRow; nextRow += outer.height + gap; }
+      if (x > 0 && x + outer.width > wall.widthMm) { x = 0; y = nextRow; nextRow += outer.height + gap; }
       while (usedLabels.has(`Slot ${labelNumber}`)) labelNumber++;
       const label = `Slot ${labelNumber++}`;
-      const result = { ...slot, label, id: crypto.randomUUID(), xMm: Math.min(x, 20000), yMm: Math.min(y, 20000),
-        artworkId: group?.artworkId ?? slot.artworkId, groupId: null };
+      const result = { ...base, label, id: crypto.randomUUID(), xMm: Math.min(x, 20000), yMm: Math.min(y, 20000),
+        artworkId, groupId: null };
       x += outer.width + gap;
       return result;
     });
-    changeSlots([...wall.slots, ...added]);
+    change({ slots: [...wall.slots, ...added] });
     selectSlot(added[0].id);
   }
 
   function moveLayer(offset: number) {
     const slots = [...wall.slots];
     [slots[index], slots[index + offset]] = [slots[index + offset], slots[index]];
-    changeSlots(slots);
+    change({ slots });
   }
 
   return <>
     <div className="wall-validation" aria-live="polite">
+      {!slot ? <p className="muted">No slots on this wall. Add a slot to place artwork.</p> : <>
       {error && <p className="error-text">{error.message}</p>}
       {!data && !error && <p className="muted">Checking layout…</p>}
       {data && data.issues.length === 0 && <p className="muted">Wall geometry is valid.</p>}
@@ -242,32 +264,48 @@ export function WallPlacement({ draft, cornerFields }: { draft: Layout; cornerFi
         <ul className="error-text">{issues.slice(4).map((issue) => <li key={issue}>{issue}</li>)}</ul>
       </details>}
       {!!data?.missing.length && <p className="muted">Artwork needed for {data.missing.join(", ")}.</p>}
+      </>}
     </div>
-    <details className="wall-details"><summary>Wall calibration and spacing</summary>
-      <WallSettings wall={wall} change={change} />
-      {cornerFields}
-    </details>
     <div className="wall-section">
-      <label className="wall-field">Slot<select value={slot.id} onChange={(event) => selectSlot(event.target.value)}>
+      {slot && <label className="wall-field">Slot<select ref={slotPicker} value={slot.id} onChange={(event) => selectSlot(event.target.value)}>
         {wall.slots.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-      </select></label>
-      <form className="wall-actions" key={maxQuantity} onSubmit={(event) => {
+      </select></label>}
+      {slot && <div className="wall-actions" role="group" aria-label="Selected slot actions">
+        <button disabled={!artworkId} onClick={() => {
+          slotPicker.current?.focus();
+          if (group) changeMembership({ ...slot, groupId: null, artworkId: null });
+          else assignArtwork(null);
+        }}>
+          {group ? "Clear this panel" : "Clear artwork"}
+        </button>
+        <button onClick={() => changeSlot(defaultSlotSettings)}
+          title="Restore default rotation, frame and artwork fit">Reset slot settings</button>
+        <button aria-keyshortcuts="Delete" title="Remove selected slot (Delete)"
+          onClick={() => changeMembership(null)}>Remove slot</button>
+      </div>}
+      <form className="wall-actions" onSubmit={(event) => {
         event.preventDefault();
         const quantity = Number(new FormData(event.currentTarget).get("quantity"));
-        if (quantity >= 1 && quantity <= maxQuantity) addSlots(quantity);
+        if (Number.isInteger(quantity) && quantity >= 1 && quantity <= maxQuantity) {
+          addSlots(quantity);
+          event.currentTarget.reset();
+        }
       }}>
         <label className="wall-inline">Quantity <input type="number" name="quantity" min={1} max={Math.max(1, maxQuantity)}
           required defaultValue={1} disabled={!maxQuantity} /></label>
-        <button disabled={!maxQuantity}>Add slots</button>
+        <button ref={addButton} disabled={!maxQuantity}>Add slots</button>
       </form>
+      {slot && <>
       <label className="wall-field">Artwork mapping
         <select value={group?.id ?? ""} onChange={(event) => {
           const value = event.target.value;
-          if (value !== "new") { changeSlot({ groupId: value || null }); return; }
+          if (value !== "new") {
+            changeMembership({ ...slot, groupId: value || null });
+            return;
+          }
           const id = crypto.randomUUID();
-          change({ slots: wall.slots.map((item) => item.id === slot.id ? { ...item, groupId: id } : item) as PhysicalWall["slots"],
-            splitGroups: [...wall.splitGroups.filter(({ id }) => wall.slots.some((item) => item.id !== slot.id && item.groupId === id)),
-              { id, artworkId: group?.artworkId ?? slot.artworkId, gapPolicy: "no-image-loss" }] });
+          changeMembership({ ...slot, groupId: id },
+            { id, artworkId, gapPolicy: "no-image-loss" });
         }}>
           <option value="">Independent artwork</option>
           {wall.splitGroups.map(({ id }, i) => <option key={id} value={id}>Split group {i + 1}</option>)}
@@ -276,12 +314,17 @@ export function WallPlacement({ draft, cornerFields }: { draft: Layout; cornerFi
       </label>
       {group ? <>
         <ArtworkSelect label="Group artwork" value={group.artworkId} assets={assets} onChange={assignArtwork} />
+        <div className="wall-actions">
+          <button disabled={!artworkId} onClick={() => { slotPicker.current?.focus(); assignArtwork(null); }}>
+            Clear group artwork
+          </button>
+        </div>
         <label className="wall-field">Gap policy<select value={group.gapPolicy}
           onChange={(event) => changeGroup({ gapPolicy: event.target.value as SplitGroup["gapPolicy"] })}>
           <option value="skip-gaps">Crop across physical gaps</option>
           <option value="no-image-loss">No image removed at gaps</option>
         </select></label>
-        <p className="muted">Shared artwork is centre-cropped to the group ratio. Panels read left to right.</p>
+        <p className="muted">Panels share a centre crop and read left to right. Clearing one panel makes it independent.</p>
       </> : <>
         <ArtworkSelect label="Slot artwork" value={slot.artworkId} assets={assets} onChange={assignArtwork} />
         <label className="wall-field">Artwork fit<select value={slot.fit}
@@ -289,20 +332,23 @@ export function WallPlacement({ draft, cornerFields }: { draft: Layout; cornerFi
           <option value="contain">Contain</option><option value="cover">Cover · crop</option>
         </select></label>
       </>}
+      </>}
     </div>
-    <details className="wall-details"><summary>Slot position, size and frame</summary>
+    {slot && <details className="wall-details"><summary>Slot position, size and frame</summary>
       <SlotGeometry key={slot.id} slot={slot} wall={wall} change={changeSlot} />
-    </details>
-    <details className="wall-details"><summary>Layers and removal</summary>
+    </details>}
+    {slot && wall.slots.length > 1 && <details className="wall-details"><summary>Layer order</summary>
       <div className="wall-section">
         <p className="muted">Layer {index + 1} of {wall.slots.length}, back to front</p>
         <div className="wall-actions">
           <button disabled={!index} onClick={() => moveLayer(-1)}>Move back</button>
           <button disabled={index === wall.slots.length - 1} onClick={() => moveLayer(1)}>Move forward</button>
-          <button disabled={wall.slots.length === 1}
-            onClick={() => changeSlots(wall.slots.filter(({ id }) => id !== slot.id))}>Remove slot</button>
         </div>
       </div>
+    </details>}
+    <details className="wall-details"><summary>Wall calibration and spacing</summary>
+      <WallSettings wall={wall} change={change} />
+      {cornerFields}
     </details>
     <Obstacles wall={wall} change={change} />
     <details className="wall-details"><summary>Change layout</summary><WallPreset draft={draft} /></details>

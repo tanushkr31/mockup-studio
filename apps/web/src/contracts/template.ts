@@ -52,10 +52,10 @@ export interface PhysicalWall {
   minGapMm: number;
   allowOverlap: boolean;
   /**
-   * @minItems 1
+   * @minItems 0
    * @maxItems 24
    */
-  slots: [WallSlot, ...WallSlot[]];
+  slots: WallSlot[];
   /**
    * @minItems 0
    * @maxItems 16

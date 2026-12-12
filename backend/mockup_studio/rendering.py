@@ -147,6 +147,8 @@ def wall_surface(art: Image.Image, slot: dict, dest: np.ndarray, split: tuple | 
 
 
 def render_wall(request: Request, background: Image.Image, wall: dict, preview: bool) -> None:
+    if not preview and not wall["slots"]:
+        raise HTTPException(422, "Add a slot before exporting.")
     if min(background.size) <= 1:
         raise HTTPException(422, "Choose a room image at least two pixels wide and high.")
     inspection, assignments, crops = inspect_wall(wall)

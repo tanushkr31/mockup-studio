@@ -58,7 +58,9 @@ export function AssetLibrary() {
   const assets = useEditor((state) => state.assets);
   const assignLabel = useEditor(({ draft, selectedSlot }) => {
     if (!draft?.wall) return "Use as poster";
-    return activeSlot(draft.wall, selectedSlot).groupId ? "Use for selected group" : "Use for selected slot";
+    const slot = activeSlot(draft.wall, selectedSlot);
+    if (!slot) return null;
+    return slot.groupId ? "Use for selected group" : "Use for selected slot";
   });
   const { assignArtwork, update } = useEditor.getState();
   if (!assets.length) return <EmptyState icon={<FolderOpen size={28} />}
@@ -74,7 +76,7 @@ export function AssetLibrary() {
         <small>{asset.width} × {asset.height} px · {asset.format}</small></div>
       <div className="asset-actions">
         <button onClick={() => { update({ backgroundId: asset.id }); location.hash = "editor"; }}>Use as room</button>
-        <button onClick={() => { assignArtwork(asset.id); location.hash = "editor"; }}>{assignLabel}</button>
+        {assignLabel && <button onClick={() => { assignArtwork(asset.id); location.hash = "editor"; }}>{assignLabel}</button>}
       </div>
     </li>)}</ul>
   </section>;

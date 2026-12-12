@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Activity, ArrowDownToLine, Blocks, Images, Layers, MonitorCog, ScanLine, X,
 } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { json, type Readiness } from "./api";
 import { AssetLibrary } from "./Assets";
 import { EditorCanvas, Placement, Sources } from "./Editor";
@@ -24,6 +24,29 @@ function currentPage() {
   return pages.find(({ id }) => "#" + id === location.hash)?.id ?? "editor";
 }
 
+function editorShortcut(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey) return;
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable ||
+    target.closest("input, textarea, dialog[open], option, :is(select:open), [role=combobox], [role=listbox]"))) return;
+
+  const key = event.key.toLowerCase();
+  if (event.ctrlKey || event.metaKey) {
+    const modifier = event.metaKey ? "Meta" : "Control";
+    if (key === "z") return event.shiftKey ? modifier + "+Shift+Z" : modifier + "+Z";
+    if (!event.shiftKey && key === "y") return modifier + "+Y";
+    if (!event.shiftKey && key === "enter") return modifier + "+Enter";
+    return;
+  }
+
+  if (target instanceof Element && target.closest("select, option")) return;
+  if (key === "+") return "plus";
+  if (event.shiftKey) return;
+  if (key === "delete") return "Delete";
+  if (key === "p") return "P";
+  if (key === "=" || key === "-" || key === "0") return key;
+}
+
 export function Studio() {
   const [page, setPage] = useState(currentPage);
   const [left, setLeft] = useState(220);
@@ -31,12 +54,13 @@ export function Studio() {
   const [appearance, setAppearance] = useAppearance();
   const [activity, setActivity] = useState(false);
   const [selected, selectCorner] = useState(0);
+  const studio = useRef<HTMLDivElement>(null);
   const operation = useEditor((state) => state.operation);
   const editorError = useEditor((state) => state.error);
   const format = useEditor((state) => state.format);
   const saveStatus = useEditor((state) => state.saveStatus);
   const exportReady = useEditor((state) => Boolean(state.draft?.backgroundId &&
-    (state.draft.artworkId || state.draft.wall) && state.operation?.state !== "running"));
+    (state.draft.wall ? state.draft.wall.slots.length : state.draft.artworkId) && state.operation?.state !== "running"));
   const hasWall = useEditor((state) => Boolean(state.draft?.wall));
   const { data: wallCheck } = useWallInspection();
   const canExport = exportReady && (!hasWall || Boolean(wallCheck && !wallCheck.issues.length && !wallCheck.missing.length));
@@ -59,10 +83,25 @@ export function Studio() {
     return () => removeEventListener("hashchange", navigate);
   }, []);
   useEffect(() => { if (readiness) void useEditor.getState().load(); }, [readiness]);
+  useEffect(() => {
+    if (page !== "editor") return;
+    const runShortcut = (event: KeyboardEvent) => {
+      const shortcut = editorShortcut(event);
+      if (!shortcut) return;
+      const button = studio.current?.querySelector<HTMLButtonElement>(
+        `button[aria-keyshortcuts~="${shortcut}"]:enabled:not([aria-disabled=true])`,
+      );
+      if (!button) return;
+      event.preventDefault();
+      button.click();
+    };
+    document.addEventListener("keydown", runShortcut);
+    return () => document.removeEventListener("keydown", runShortcut);
+  }, [page]);
 
   const title = pages.find(({ id }) => id === page)!.name;
   const widths = { "--left-width": left + "px", "--right-width": right + "px" } as CSSProperties;
-  return <div className="studio">
+  return <div className="studio" ref={studio}>
     <a href="#workspace" className="skip-link" onClick={(event) => {
       event.preventDefault(); document.getElementById("workspace")?.focus();
     }}>Skip to workspace</a>
@@ -75,6 +114,8 @@ export function Studio() {
           </select>
         </label>
         <button className="primary export-main" disabled={!canExport} onClick={() => void editor.export()}
+          aria-keyshortcuts={page === "editor" ? "Control+Enter Meta+Enter" : undefined}
+          title={page === "editor" ? "Export mockup (Ctrl+Enter)" : undefined}
           aria-label={"Export " + (format === "jpeg" ? "JPEG" : format.toUpperCase())}>
           <ArrowDownToLine size={16} /><span>Export<span className="export-header-format">
             {" " + (format === "jpeg" ? "JPEG" : format.toUpperCase())}

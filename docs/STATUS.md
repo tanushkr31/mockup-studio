@@ -1,5 +1,30 @@
 # Mockup Studio status
 
+## 2026-12-12 · T08 follow-up complete · Exit wall layout
+
+- [Placement](../apps/web/src/Editor.tsx) shows **Switch to single poster** directly below its heading in wall mode. The switch uses existing Undo history and returns keyboard focus to Placement. [Change layout](../apps/web/src/WallPlacement.tsx) still offers wall presets.
+- ESLint, TypeScript, production build and the Edge wall smoke test passed. Reviewed desktop and 390 px renders. The smoke test verified keyboard exit, focus and Undo. A separate Windows machine remains unverified. Next suggested task is T10.
+
+## 2026-12-12 · README · Export a series from a template
+
+- Documented the manual import, artwork mapping, and repeat-export workflow in the [README](../README.md). Verified control labels and export behavior against the source. No runtime tests were run for this documentation change. Automatic batch rendering remains planned for T12–T13. Next suggested task is T10.
+
+## 2026-12-12 · T07–T08 follow-up complete · Slot controls
+
+- [Wall Placement](../apps/web/src/WallPlacement.tsx) exposes clear, reset and remove actions beside the slot picker. Clearing one split panel detaches it. Removing or detaching a panel converts a lone survivor to an independent slot with the shared artwork. The [corner editor](../apps/web/src/Editor.tsx) can clear artwork or reset placement.
+- Empty walls keep calibration and autosave through the [layout contract](../schemas/layout.schema.json). Preview stays available and export requires a slot. Wall resets restore rotation, frame and fit while preserving size, position and artwork mapping.
+- Nine pytest cases, Ruff, ESLint, TypeScript, the production build and three Edge smoke specs passed on Windows. Reviewed Light, Dark and 390 px views and checked keyboard focus after removal. A separate Windows machine remains unverified. Next suggested task is T10.
+
+## 2026-12-12 · T04 follow-up · Reopen a running studio
+
+- [Start](../scripts/start.ps1) records the configured Python executable. [Process matching](../scripts/common.ps1) also recognizes older records with a missing executable path, so start and [stop](../scripts/stop.ps1) can identify the running session.
+- Verified live session reuse and readiness on port 8765. Windows PowerShell 5.1 passed script parsing, fresh launch, repeat launch with both record formats, and graceful shutdown in an isolated data root. A separate Windows machine remains unverified. Next suggested task is T10.
+
+## 2026-12-12 · T04 follow-up · Port conflict help
+
+- [The Windows launcher](../scripts/start.ps1) prints a PID-specific PowerShell stop command for a detected port owner and offers a different `-Port`.
+- On Windows 11, PowerShell 5.1 reported the correct PID for loopback, IPv4 wildcard, and exclusive dual-stack conflicts and left each listener running. A free-port launch reached readiness, reused the same Studio process on a second launch, and stopped cleanly. Next suggested task is T10.
+
 ## 2026-12-12 · Standalone file renamer
 
 - Added [rename-files.ps1](../scripts/rename-files.ps1). It prompts for a folder and prefix, numbers files in filename order starting at 0001, and keeps their extensions.

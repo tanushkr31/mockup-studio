@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImportButton } from "./Assets";
 import { requestRender } from "./api";
 import type { Layout, Point } from "./contracts/layout";
-import { activeSlot, useEditor, type ExportFormat } from "./editorState";
+import { activeSlot, defaultCornerPlacement, useEditor, type ExportFormat } from "./editorState";
 import { EmptyState } from "./Shell";
 import { SaveTemplate } from "./Templates";
 import { useWallInspection } from "./wallLayout";
@@ -34,7 +34,7 @@ export function Sources() {
     </div>
     <div className="source-item"><strong>Poster artwork</strong>
       <small title={draft?.wall ? undefined : art?.name}>
-        {draft?.wall ? "Assign in Placement" : art?.name ?? "No poster selected"}
+        {draft?.wall ? draft.wall.slots.length ? "Assign in Placement" : "Add a slot in Placement" : art?.name ?? "No poster selected"}
       </small>
       <ImportButton title={art && !draft?.wall ? "Replace poster" : "Import poster"}
         source={draft?.wall ? undefined : "artworkId"} />
@@ -125,18 +125,34 @@ export function EditorCanvas({ selected, onSelect }: {
   return <>
     <div className="canvas-toolbar" aria-label="Canvas tools">
       <div className="tool-group">
-        <button className="icon-button" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={17} /></button>
-        <button className="icon-button" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={17} /></button>
+        <button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)"
+          aria-keyshortcuts="Control+Z Meta+Z" disabled={!canUndo} onClick={undo}><Undo2 size={17} /></button>
+        <button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)"
+          aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Y Meta+Shift+Z"
+          disabled={!canRedo} onClick={redo}><Redo2 size={17} /></button>
+        <details className="canvas-shortcuts">
+          <summary>Shortcuts</summary>
+          <dl>
+            <div><dt>{wall ? "Remove selected slot" : "Clear poster"}</dt><dd><kbd>Delete</kbd></dd></div>
+            <div><dt>Undo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd></dd></div>
+            <div><dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
+            <div><dt>Zoom in / out</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd></div>
+            <div><dt>Fit to canvas</dt><dd><kbd>0</kbd></dd></div>
+            <div><dt>Toggle pan</dt><dd><kbd>P</kbd></dd></div>
+            <div><dt>Export mockup</dt><dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd></div>
+          </dl>
+        </details>
       </div>
       <div className="tool-group">
-        <button className="icon-button" aria-label="Zoom out" disabled={!image || zoom <= .5}
+        <button className="icon-button" aria-label="Zoom out" title="Zoom out (-)" aria-keyshortcuts="-" disabled={!image || zoom <= .5}
           onClick={() => setZoom((value) => Math.max(.5, value - .25))}><Minus size={16} /></button>
         <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
-        <button className="icon-button" aria-label="Zoom in" disabled={!image || zoom >= 3}
+        <button className="icon-button" aria-label="Zoom in" title="Zoom in (+)" aria-keyshortcuts="= plus" disabled={!image || zoom >= 3}
           onClick={() => setZoom((value) => Math.min(3, value + .25))}><Plus size={16} /></button>
-        <button className="icon-button" aria-label="Fit to canvas" title="Fit to canvas" disabled={!image}
+        <button className="icon-button" aria-label="Fit to canvas" title="Fit to canvas (0)"
+          aria-keyshortcuts="0" disabled={!image}
           onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}><Maximize2 size={16} /></button>
-        <button className="icon-button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={panMode}
+        <button className="icon-button" aria-label="Pan canvas" title="Pan canvas (P)" aria-keyshortcuts="P" aria-pressed={panMode}
           disabled={!image} onClick={() => setPanMode(!panMode)}><Move size={16} /></button>
       </div>
     </div>
@@ -167,7 +183,7 @@ export function EditorCanvas({ selected, onSelect }: {
                   points={points.flatMap(([x, y]) => [x * width, y * height])}
                   stroke="#fff0e0" fill="#62290d55" strokeWidth={2} dash={[5, 4]} listening={false} />)}
                 {guides.slots.map(({ id, points }) => {
-                  const selectedSlot = activeSlot(wall, currentSlotId).id === id;
+                  const selectedSlot = activeSlot(wall, currentSlotId)?.id === id;
                   const path = points.flatMap(([x, y]) => [x * width, y * height]);
                   const select = () => { if (!panMode) useEditor.getState().selectSlot(id); };
                   const x = (points[0][0] + points[1][0]) * width / 2;
@@ -229,6 +245,7 @@ export function EditorCanvas({ selected, onSelect }: {
 export function Placement({ selected, onSelect }: {
   selected: number; onSelect: (index: number) => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const draft = useEditor((state) => state.draft);
   const format = useEditor((state) => state.format);
   const { update, setFormat } = useEditor.getState();
@@ -263,9 +280,22 @@ export function Placement({ selected, onSelect }: {
     </div>)}
   </fieldset>;
   return <div className="placement">
-    <h2>Placement</h2>
+    <h2 ref={heading} tabIndex={-1}>Placement</h2>
+    {wall && <div className="wall-actions">
+      <button type="button" onClick={() => {
+        update({ wall: null });
+        heading.current?.focus();
+      }}>Switch to single poster</button>
+    </div>}
     {wall && draft ? <WallPlacement draft={draft} cornerFields={cornerFields} /> : <>
-    {!ready && <p className="muted">Add a room and poster to position your artwork.</p>}
+    {!ready && <p className="muted">{draft?.backgroundId ? "Import a poster or choose one from Assets." :
+      "Add a room and poster to position your artwork."}</p>}
+    {(draft?.backgroundId || draft?.artworkId) && <div className="wall-actions">
+      <button aria-disabled={!draft?.artworkId} aria-keyshortcuts="Delete" title="Clear artwork (Delete)" onClick={() => {
+        if (draft?.artworkId) update({ artworkId: null });
+      }}>Clear artwork</button>
+      <button disabled={!ready} onClick={() => update(defaultCornerPlacement)}>Reset placement</button>
+    </div>}
     <fieldset disabled={!ready}>
       <div className="field-row"><label htmlFor="art-fit">Artwork fit</label>
         <select id="art-fit" value={draft?.fit ?? "contain"}

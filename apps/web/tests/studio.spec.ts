@@ -54,6 +54,17 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   await expect(page.getByRole("button", { name: "Export PNG" })).toBeEnabled();
   const topLeft = page.getByRole("spinbutton", { name: "Top left X percent" });
   await expect(topLeft).toBeEnabled();
+  await topLeft.fill("42");
+  await topLeft.press("Enter");
+  await page.getByRole("button", { name: "Reset placement" }).press("Enter");
+  await expect(topLeft).toHaveValue("40.7");
+  const clear = page.getByRole("button", { name: "Clear artwork" });
+  await clear.press("Enter");
+  await expect(clear).toBeFocused();
+  await expect(clear).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Export PNG" })).toBeDisabled();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: "Export PNG" })).toBeEnabled();
   const canvas = page.locator(".canvas-panel canvas").first();
   await expect(canvas).toBeVisible();
   const box = (await canvas.boundingBox())!;

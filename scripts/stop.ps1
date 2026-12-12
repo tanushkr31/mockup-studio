@@ -6,7 +6,7 @@ if (!(Test-Path -LiteralPath $statePath)) { Write-Host 'Mockup Studio is stopped
 $guard = [IO.File]::Open((Join-Path $root 'launch.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 try {
     $state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
-    $process = Get-StudioProcess $state
+    $process = Get-StudioProcess $state (Get-StudioPython $root)
     if ($process) {
         $origin = "http://127.0.0.1:$($state.port)"
         $null = Invoke-RestMethod "$origin/api/shutdown" -Method Post -TimeoutSec 4 -Headers @{
