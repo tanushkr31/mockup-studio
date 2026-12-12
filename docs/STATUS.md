@@ -1,5 +1,10 @@
 # Mockup Studio status
 
+## 2026-12-12 · Standalone file renamer
+
+- Added [rename-files.ps1](../scripts/rename-files.ps1). It prompts for a folder and prefix, numbers files in filename order starting at 0001, and keeps their extensions.
+- Windows PowerShell smoke checks passed for empty folders, ordering, byte preservation, nested folders, repeat runs, case changes, invalid prefixes, and destination collisions. Next suggested task is T10.
+
 ## 2026-12-12 · One-command source launch
 
 - Added [run.ps1](../run.ps1) to provision a fresh source checkout and launch the studio. Updated the [README](../README.md) with the clone-and-run command.
