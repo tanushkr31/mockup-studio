@@ -1,0 +1,1 @@
+"""Local poster mockup studio."""

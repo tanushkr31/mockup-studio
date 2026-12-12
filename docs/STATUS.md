@@ -1,0 +1,45 @@
+# Mockup Studio status
+
+## 2026-12-12 · R1 · T08 complete
+
+- [Wall geometry](../backend/mockup_studio/wall.py), [renderer](../backend/mockup_studio/rendering.py), and the [layout schema](../schemas/layout.schema.json) add a measured wall plane, rotated frame bounds, clearance and obstacle checks, and back-to-front layering. Existing drafts can open without a wall. Split groups use equal-height, level panels ordered left to right and offer both physical gap policies.
+- The [Placement inspector](../apps/web/src/WallPlacement.tsx) adds single, independent A3, triptych, mixed A5/A3, and custom presets, artwork mapping, and measurement controls. [Design](../DESIGN.md) documents the slot badges and scrollable desktop inspector.
+- Ruff and all six pytest cases passed. The numbered-grid tests verified per-policy pixels, panel order, deterministic exports, and unchanged source bytes. The layout checks include the 951 mm A3 span, rotated collisions, mixed bounds, and draft round-trip. ESLint and the production build passed. Vite reports a 566 kB chunk and Starlette reports the existing test-client deprecation.
+- Both Microsoft Edge smoke tests passed on Windows. Checked the single-poster workflow, wall presets, keyboard controls, preview retry, undo/redo, reload, and theme-identical export bytes. Reviewed desktop Light and Dark and the 390 px layout.
+- Owner review of layout behavior is pending. A separate Windows machine remains unverified. Next suggested task is T09 after the checkpoint.
+
+## 2026-12-12 · Windows PowerShell 5.1 compatibility fix
+
+- Reproduced the diagnostics parse failure in Windows PowerShell 5.1. Moved conditional values outside the report hashtable and made missing diagnostic fields serialize as JSON null.
+- Parsed all seven scripts with the 5.1 parser. Ran Lightweight setup from the corrected extracted bundle against a fresh data root, verified diagnostics before and after setup, served the preview and health endpoint, and stopped the test service. Updated the existing extracted copy and preview ZIP.
+
+## 2026-12-12 · R0 preview · T01–T07 complete
+
+| Task | Delivered and verified |
+| --- | --- |
+| T01 | The owner selected Workshop Desk with the gray and blue palette. [Product](../PRODUCT.md), [design](../DESIGN.md), and the editor surface brief record the empty-first workflow, optional sample and both themes. The Impeccable reviewer cleared the final narrow-width fixes. |
+| T02 | Locked CPython 3.12.16, uv 0.13.14, Node.js 24.24.0 and pnpm 11.25.0. Verified clean locked installs, empty and prior SQLite migrations, preserved rows, authenticated Vite proxy, and production loopback service. Generated the TypeScript API and versioned document contracts. |
+| T03 | Checked route navigation, readiness with optional AI absent, keyboard focus, Light/Dark override surviving reload, and System theme changes simulated in Edge. Inspected 1440 and 1050 px desktop layouts plus 390 and 320 px narrow layouts. |
+| T04 | Both PowerShell setup profiles passed on Windows 11 with fresh data roots and a non-elevated shell. Verified repeated Lightweight setup, missing Python and port-conflict messages, duplicate launch reuse, scoped stop, and packaged restart with the prior draft. The R0 preview ZIP includes the prebuilt interface. |
+| T05 | Browser import and lazy asset thumbnails use the local asset store. Verified invalid, oversized and out-of-root names, cancelled upload recovery, duplicate IDs and byte preservation. Imported the owner's `Mockups sample/images (13).jpg` as a local smoke input. The bundle includes its own paired room and poster fixtures. |
+| T06 | Numbered synthetic grid confirms the corner ordering and the expected one-pixel boundary. API smoke checked invalid quads, preview and export equality for the small fixture, repeatable PNG and JPEG/WebP output. |
+| T07 | Packaged Edge smoke loaded the sample, imported both sources, dragged a corner, edited with the keyboard, undid and redid, restored the draft, and downloaded an export. Theme switching produced identical canvas pixels and PNG bytes. Browser requests were restricted to loopback. |
+
+- **Checks** — `uv sync --locked`, `python -m pytest -q` (3 passed), `ruff check backend tests`, `pnpm --dir apps/web install --frozen-lockfile`, `pnpm --dir apps/web lint`, `pnpm --dir apps/web build`, and `pnpm --dir apps/web exec playwright test tests/studio.spec.ts --reporter=list` (1 passed). Vite reports a 548 kB editor chunk and Starlette reports a test-client deprecation.
+- **AMD laptop baseline** — 4.75 s from cold packaged launch to readiness, 599 ms for a sample export request, 133.6 MiB peak backend working set during the smoke run. One local measurement for each value.
+- **Release gate** — R0 tagging awaits owner visual validation. All installation checks used this AMD laptop and fresh local data roots. A separate Windows machine remains unverified. T08 is the next implementation task.
+
+## 2026-12-12 · R0 · T00 complete
+
+- **Decisions** — [Persistence and migrations](adr/0001-persistence.md), [schema authority](adr/0002-schema-authority.md), [CPU rendering](adr/0003-rendering.md), [local security](adr/0004-local-security.md), and [Windows packaging and toolchain](adr/0005-windows-toolchain.md). Initial candidates are uv-managed CPython 3.12 x64 and Node.js 24 LTS.
+- **Verified** — Initialized local Git on `main` with no remote. `git check-ignore` confirmed local dependencies, build output, data, models and outputs are ignored while fixtures, schemas and lockfiles can be tracked. Checked the five ADRs and `.gitignore` for trailing whitespace. Application tests await the scaffold.
+- **Windows inventory** — Windows 11 x64 build 26300, Ryzen 7 8840U, Radeon 780M driver 32.0.32029.2010, 16 GiB installed and 15.31 GiB visible to Windows, 88.4 GiB free on C: when checked. Git 2.48.1, PowerShell 7.7.0, Node 23.8.0, Codex-bundled pnpm 11.25.0 and Python 3.10.11 are available. uv was absent from PATH. `py -0p` listed only Python 3.10.
+- **Pending verification** — T02 needs the selected Windows toolchain. Live Radeon shared-memory budget and Vulkan/inference compatibility are unmeasured. NVIDIA systems were unavailable. Their actual driver, runtime behavior and memory budgets, plus the friend's RAM, GPU power limit and cooling, remain unverified.
+- **Next** — T01 design with Impeccable, including both appearance modes. T02 follows T00 and T01.
+
+## 2026-12-12 · R0 planning
+
+- **Completed** — Read both original documents from Downloads. Copied `AGENTS.md` to the project root and revised `IMPLEMENTATION_PLAN.md` to 1.1. No implementation task IDs are complete.
+- **Decisions** — Keep unit tests for logic that needs focused regression coverage. Use smoke, integration and rendered checks for the relevant task gates. Apply Impeccable's Operate guidance in T01. In T03, default appearance to System and persist explicit Light or Dark selections. Check both themes and preserve preview/export colors.
+- **Verified** — Impeccable 4.13.8 loaded project context. The workspace `AGENTS.md` matches the original, and the plan diff retains T00–T25 in order. Application tests and rendered theme checks are pending implementation.
+- **Next** — T00 bootstrap decisions and repository setup. T01 covers design and T03 implements theming.

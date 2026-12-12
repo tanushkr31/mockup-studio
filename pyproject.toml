@@ -1,0 +1,26 @@
+[project]
+name = "mockup-studio"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.18,<2",
+    "fastapi>=0.136,<1",
+    "jsonschema>=4.25,<5",
+    "opencv-python-headless>=4.13,<5",
+    "pillow>=12,<13",
+    "sqlalchemy>=2,<3",
+    "uvicorn>=0.42,<1",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1", "pytest>=9,<10", "ruff>=0.15,<1"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

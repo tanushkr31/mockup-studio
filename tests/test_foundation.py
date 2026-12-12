@@ -1,0 +1,35 @@
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from mockup_studio.app import create_app
+from mockup_studio.contracts import REPO
+from mockup_studio.db import open_database
+from sqlalchemy import text
+
+
+def test_local_health_and_upgrade(tmp_path):
+    previous = tmp_path / "previous"
+    engine = open_database(previous)
+    config = Config()
+    config.set_main_option("script_location", str(REPO / "backend/mockup_studio/migrations"))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "0001_assets")
+        connection.execute(text(
+            "INSERT INTO assets (id, name, width, height, format, bytes) "
+            "VALUES ('previous', 'example.png', 1, 1, 'PNG', 1)"
+        ))
+    engine.dispose()
+
+    for data_root in (previous, tmp_path / "fresh"):
+        app = create_app(data_root, "test-capability")
+        with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+            assert client.get("/api/health").json() == {"status": "ok"}
+            assert client.get("/api/readiness", headers={"Host": "wrong.invalid"}).status_code == 400
+            assert client.get("/api/readiness").status_code == 401
+            ready = client.get("/api/readiness", headers={"Authorization": "Bearer test-capability"})
+            assert ready.json()["inference"] == "not_configured"
+            with app.state.engine.connect() as connection:
+                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0002_draft"
+                if data_root == previous:
+                    assert connection.execute(text("SELECT name FROM assets")).scalar() == "example.png"

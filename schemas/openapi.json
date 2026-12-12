@@ -1,0 +1,1631 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mockup Studio",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/readiness": {
+      "get": {
+        "summary": "Readiness",
+        "operationId": "readiness_api_readiness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system": {
+      "get": {
+        "summary": "System",
+        "operationId": "system_api_system_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assets": {
+      "get": {
+        "summary": "Assets",
+        "operationId": "assets_api_assets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Asset"
+                  },
+                  "type": "array",
+                  "title": "Response Assets Api Assets Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload",
+        "operationId": "upload_api_assets_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample": {
+      "post": {
+        "summary": "Sample",
+        "operationId": "sample_api_sample_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Asset"
+                  },
+                  "type": "array",
+                  "title": "Response Sample Api Sample Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assets/{asset_id}/thumbnail": {
+      "get": {
+        "summary": "Thumbnail",
+        "operationId": "thumbnail_api_assets__asset_id__thumbnail_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/layout/check": {
+      "post": {
+        "summary": "Check Layout",
+        "operationId": "check_layout_api_layout_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "backgroundId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "artworkId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "corners": {
+                    "items": {
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "maximum": 1.0,
+                          "minimum": 0.0
+                        },
+                        "y": {
+                          "type": "number",
+                          "maximum": 1.0,
+                          "minimum": 0.0
+                        }
+                      },
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "title": "Point"
+                    },
+                    "type": "array",
+                    "maxItems": 4,
+                    "minItems": 4
+                  },
+                  "fit": {
+                    "enum": [
+                      "contain",
+                      "cover"
+                    ]
+                  },
+                  "frame": {
+                    "enum": [
+                      "none",
+                      "black",
+                      "oak",
+                      "white"
+                    ]
+                  },
+                  "calibration": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          }
+                        },
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "widthMm",
+                          "heightMm"
+                        ]
+                      }
+                    ]
+                  },
+                  "wall": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "corners": {
+                            "items": {
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "maximum": 1.0,
+                                  "minimum": 0.0
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "maximum": 1.0,
+                                  "minimum": 0.0
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "title": "Point"
+                            },
+                            "type": "array",
+                            "maxItems": 4,
+                            "minItems": 4
+                          },
+                          "calibrated": {
+                            "type": "boolean"
+                          },
+                          "minGapMm": {
+                            "type": "number",
+                            "maximum": 1000.0,
+                            "minimum": 0.0
+                          },
+                          "allowOverlap": {
+                            "type": "boolean"
+                          },
+                          "slots": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60,
+                                  "minLength": 1
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "artworkWidthMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "artworkHeightMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "rotationDeg": {
+                                  "type": "number",
+                                  "maximum": 180.0,
+                                  "minimum": -180.0
+                                },
+                                "frame": {
+                                  "enum": [
+                                    "none",
+                                    "black",
+                                    "oak",
+                                    "white"
+                                  ]
+                                },
+                                "borderMm": {
+                                  "type": "number",
+                                  "maximum": 300.0,
+                                  "minimum": 0.0
+                                },
+                                "fit": {
+                                  "enum": [
+                                    "contain",
+                                    "cover"
+                                  ]
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "groupId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9-]{1,40}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "artworkWidthMm",
+                                "artworkHeightMm",
+                                "rotationDeg",
+                                "frame",
+                                "borderMm",
+                                "fit",
+                                "artworkId",
+                                "groupId"
+                              ],
+                              "title": "WallSlot"
+                            },
+                            "type": "array",
+                            "maxItems": 24,
+                            "minItems": 1
+                          },
+                          "obstacles": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60,
+                                  "minLength": 1
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "widthMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "heightMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "widthMm",
+                                "heightMm"
+                              ],
+                              "title": "WallObstacle"
+                            },
+                            "type": "array",
+                            "maxItems": 16,
+                            "minItems": 0
+                          },
+                          "splitGroups": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "gapPolicy": {
+                                  "enum": [
+                                    "skip-gaps",
+                                    "no-image-loss"
+                                  ]
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "artworkId",
+                                "gapPolicy"
+                              ],
+                              "title": "SplitGroup"
+                            },
+                            "type": "array",
+                            "maxItems": 12,
+                            "minItems": 0
+                          }
+                        },
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "widthMm",
+                          "heightMm",
+                          "corners",
+                          "calibrated",
+                          "minGapMm",
+                          "allowOverlap",
+                          "slots",
+                          "obstacles",
+                          "splitGroups"
+                        ],
+                        "title": "PhysicalWall"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "schemaVersion",
+                  "backgroundId",
+                  "artworkId",
+                  "corners",
+                  "fit",
+                  "frame",
+                  "calibration"
+                ],
+                "title": "Layout"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallInspection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/draft": {
+      "get": {
+        "summary": "Load Draft",
+        "operationId": "load_draft_api_draft_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Load Draft Api Draft Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save Draft",
+        "operationId": "save_draft_api_draft_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "backgroundId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "artworkId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "corners": {
+                    "items": {
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "maximum": 1.0,
+                          "minimum": 0.0
+                        },
+                        "y": {
+                          "type": "number",
+                          "maximum": 1.0,
+                          "minimum": 0.0
+                        }
+                      },
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "title": "Point"
+                    },
+                    "type": "array",
+                    "maxItems": 4,
+                    "minItems": 4
+                  },
+                  "fit": {
+                    "enum": [
+                      "contain",
+                      "cover"
+                    ]
+                  },
+                  "frame": {
+                    "enum": [
+                      "none",
+                      "black",
+                      "oak",
+                      "white"
+                    ]
+                  },
+                  "calibration": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          }
+                        },
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "widthMm",
+                          "heightMm"
+                        ]
+                      }
+                    ]
+                  },
+                  "wall": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "maximum": 10000.0,
+                            "minimum": 1.0
+                          },
+                          "corners": {
+                            "items": {
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "maximum": 1.0,
+                                  "minimum": 0.0
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "maximum": 1.0,
+                                  "minimum": 0.0
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "title": "Point"
+                            },
+                            "type": "array",
+                            "maxItems": 4,
+                            "minItems": 4
+                          },
+                          "calibrated": {
+                            "type": "boolean"
+                          },
+                          "minGapMm": {
+                            "type": "number",
+                            "maximum": 1000.0,
+                            "minimum": 0.0
+                          },
+                          "allowOverlap": {
+                            "type": "boolean"
+                          },
+                          "slots": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60,
+                                  "minLength": 1
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "artworkWidthMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "artworkHeightMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "rotationDeg": {
+                                  "type": "number",
+                                  "maximum": 180.0,
+                                  "minimum": -180.0
+                                },
+                                "frame": {
+                                  "enum": [
+                                    "none",
+                                    "black",
+                                    "oak",
+                                    "white"
+                                  ]
+                                },
+                                "borderMm": {
+                                  "type": "number",
+                                  "maximum": 300.0,
+                                  "minimum": 0.0
+                                },
+                                "fit": {
+                                  "enum": [
+                                    "contain",
+                                    "cover"
+                                  ]
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "groupId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9-]{1,40}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "artworkWidthMm",
+                                "artworkHeightMm",
+                                "rotationDeg",
+                                "frame",
+                                "borderMm",
+                                "fit",
+                                "artworkId",
+                                "groupId"
+                              ],
+                              "title": "WallSlot"
+                            },
+                            "type": "array",
+                            "maxItems": 24,
+                            "minItems": 1
+                          },
+                          "obstacles": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60,
+                                  "minLength": 1
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "maximum": 20000.0,
+                                  "minimum": 0.0
+                                },
+                                "widthMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                },
+                                "heightMm": {
+                                  "type": "number",
+                                  "maximum": 10000.0,
+                                  "minimum": 1.0
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "widthMm",
+                                "heightMm"
+                              ],
+                              "title": "WallObstacle"
+                            },
+                            "type": "array",
+                            "maxItems": 16,
+                            "minItems": 0
+                          },
+                          "splitGroups": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "gapPolicy": {
+                                  "enum": [
+                                    "skip-gaps",
+                                    "no-image-loss"
+                                  ]
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "artworkId",
+                                "gapPolicy"
+                              ],
+                              "title": "SplitGroup"
+                            },
+                            "type": "array",
+                            "maxItems": 12,
+                            "minItems": 0
+                          }
+                        },
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "widthMm",
+                          "heightMm",
+                          "corners",
+                          "calibrated",
+                          "minGapMm",
+                          "allowOverlap",
+                          "slots",
+                          "obstacles",
+                          "splitGroups"
+                        ],
+                        "title": "PhysicalWall"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "schemaVersion",
+                  "backgroundId",
+                  "artworkId",
+                  "corners",
+                  "fit",
+                  "frame",
+                  "calibration"
+                ],
+                "title": "Layout"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Save Draft Api Draft Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/render": {
+      "post": {
+        "summary": "Render File",
+        "operationId": "render_file_api_render_post",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "png",
+                "jpeg",
+                "webp"
+              ],
+              "type": "string",
+              "default": "png",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "preview",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Preview"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "title": "Layout",
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "backgroundId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "artworkId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "corners": {
+                    "type": "array",
+                    "items": {
+                      "title": "Point",
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "fit": {
+                    "enum": [
+                      "contain",
+                      "cover"
+                    ]
+                  },
+                  "frame": {
+                    "enum": [
+                      "none",
+                      "black",
+                      "oak",
+                      "white"
+                    ]
+                  },
+                  "calibration": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "widthMm",
+                          "heightMm"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 10000
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "wall": {
+                    "oneOf": [
+                      {
+                        "title": "PhysicalWall",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "widthMm": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "heightMm": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "corners": {
+                            "type": "array",
+                            "items": {
+                              "title": "Point",
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                          },
+                          "calibrated": {
+                            "type": "boolean"
+                          },
+                          "minGapMm": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000
+                          },
+                          "allowOverlap": {
+                            "type": "boolean"
+                          },
+                          "slots": {
+                            "type": "array",
+                            "items": {
+                              "title": "WallSlot",
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20000
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20000
+                                },
+                                "artworkWidthMm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 10000
+                                },
+                                "artworkHeightMm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 10000
+                                },
+                                "rotationDeg": {
+                                  "type": "number",
+                                  "minimum": -180,
+                                  "maximum": 180
+                                },
+                                "frame": {
+                                  "enum": [
+                                    "none",
+                                    "black",
+                                    "oak",
+                                    "white"
+                                  ]
+                                },
+                                "borderMm": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 300
+                                },
+                                "fit": {
+                                  "enum": [
+                                    "contain",
+                                    "cover"
+                                  ]
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "groupId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9-]{1,40}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "artworkWidthMm",
+                                "artworkHeightMm",
+                                "rotationDeg",
+                                "frame",
+                                "borderMm",
+                                "fit",
+                                "artworkId",
+                                "groupId"
+                              ]
+                            },
+                            "minItems": 1,
+                            "maxItems": 24
+                          },
+                          "obstacles": {
+                            "type": "array",
+                            "items": {
+                              "title": "WallObstacle",
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "xMm": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20000
+                                },
+                                "yMm": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20000
+                                },
+                                "widthMm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 10000
+                                },
+                                "heightMm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 10000
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label",
+                                "xMm",
+                                "yMm",
+                                "widthMm",
+                                "heightMm"
+                              ]
+                            },
+                            "minItems": 0,
+                            "maxItems": 16
+                          },
+                          "splitGroups": {
+                            "type": "array",
+                            "items": {
+                              "title": "SplitGroup",
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,40}$"
+                                },
+                                "artworkId": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "gapPolicy": {
+                                  "enum": [
+                                    "skip-gaps",
+                                    "no-image-loss"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "artworkId",
+                                "gapPolicy"
+                              ]
+                            },
+                            "minItems": 0,
+                            "maxItems": 12
+                          }
+                        },
+                        "required": [
+                          "widthMm",
+                          "heightMm",
+                          "corners",
+                          "calibrated",
+                          "minGapMm",
+                          "allowOverlap",
+                          "slots",
+                          "obstacles",
+                          "splitGroups"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "schemaVersion",
+                  "backgroundId",
+                  "artworkId",
+                  "corners",
+                  "fit",
+                  "frame",
+                  "calibration"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Asset": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "PNG",
+              "JPEG",
+              "WEBP"
+            ],
+            "title": "Format"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "width",
+          "height",
+          "format",
+          "bytes"
+        ],
+        "title": "Asset"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Readiness": {
+        "properties": {
+          "core": {
+            "type": "string",
+            "const": "ready",
+            "title": "Core"
+          },
+          "inference": {
+            "type": "string",
+            "const": "not_configured",
+            "title": "Inference"
+          },
+          "diagnosticsAvailable": {
+            "type": "boolean",
+            "title": "Diagnosticsavailable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "core",
+          "inference",
+          "diagnosticsAvailable"
+        ],
+        "title": "Readiness"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WallGuide": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "points"
+        ],
+        "title": "WallGuide"
+      },
+      "WallInspection": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/WallGuide"
+            },
+            "type": "array",
+            "title": "Slots"
+          },
+          "obstacles": {
+            "items": {
+              "$ref": "#/components/schemas/WallGuide"
+            },
+            "type": "array",
+            "title": "Obstacles"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slots",
+          "obstacles",
+          "issues",
+          "missing"
+        ],
+        "title": "WallInspection"
+      }
+    }
+  }
+}

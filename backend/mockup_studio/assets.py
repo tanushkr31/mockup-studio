@@ -1,0 +1,175 @@
+import hashlib
+import io
+import os
+import re
+from contextlib import suppress
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.parse import unquote
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse
+from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
+from sqlalchemy import text
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
+
+from .contracts import REPO, Asset
+
+router = APIRouter()
+MAX_BYTES = 24 * 1024 * 1024
+MAX_PIXELS = 25_000_000
+FORMATS = {"PNG", "JPEG", "WEBP"}
+HEX_ID = re.compile(r"[0-9a-f]{64}\Z")
+SAMPLE = ("sample-room.png", "sample-poster.png")
+SRGB = ImageCms.createProfile("sRGB")
+
+
+def safe_name(name: str) -> str:
+    if not name or len(name) > 220 or re.search(r'[<>:"/\\|?*\x00-\x1f]', name):
+        raise HTTPException(400, "Choose an image file with a valid filename.")
+    if name in {".", ".."}:
+        raise HTTPException(400, "Choose an image file with a valid filename.")
+    return name
+
+
+def load_image(path: Path) -> tuple[Image.Image, str]:
+    try:
+        with Image.open(path, formats=list(FORMATS)) as source:
+            kind = source.format
+            if source.width * source.height > MAX_PIXELS or max(source.size) > 8192:
+                raise HTTPException(413, "Choose an image of at most 25 megapixels and 8192 px per edge.")
+            if getattr(source, "n_frames", 1) != 1:
+                raise HTTPException(422, "Choose a still image.")
+            image = ImageOps.exif_transpose(source)
+            if profile := image.info.get("icc_profile"):
+                try:
+                    alpha = image.convert("RGBA").getchannel("A")
+                    mode = image.mode if image.mode in {"RGB", "CMYK", "L", "LAB"} else "RGB"
+                    image = ImageCms.profileToProfile(
+                        image.convert(mode), io.BytesIO(profile), SRGB, outputMode="RGB",
+                    )
+                    image.putalpha(alpha)
+                except (ImageCms.PyCMSError, OSError, ValueError):
+                    pass
+            return image.convert("RGBA"), str(kind)
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        raise HTTPException(422, "The file is not a readable PNG, JPEG or WebP image.") from None
+
+
+def file_path(root: Path, asset_id: str, kind: str) -> Path:
+    if not HEX_ID.fullmatch(asset_id):
+        raise HTTPException(404, "Asset not found.")
+    assets = root.resolve() / "assets"
+    folder = assets / kind
+    path = folder / asset_id
+    if assets.resolve() != assets or folder.resolve() != folder or path.resolve() != path:
+        raise HTTPException(403, "The asset location is outside the approved data folder.")
+    return path
+
+
+def atomic_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        name = temporary.name
+    try:
+        with open(name, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, path)
+    finally:
+        with suppress(FileNotFoundError):
+            os.unlink(name)
+
+
+def encoded(image: Image.Image, kind: str = "PNG") -> bytes:
+    buffer = io.BytesIO()
+    if kind == "JPEG":
+        background = Image.new("RGB", image.size, "white")
+        background.paste(image, mask=image.getchannel("A"))
+        background.save(buffer, format=kind, quality=94, subsampling=0)
+    elif kind == "WEBP":
+        image.save(buffer, format=kind, lossless=True, method=3)
+    else:
+        image.save(buffer, format=kind)
+    return buffer.getvalue()
+
+
+def import_image(request: Request, path: Path, asset_id: str, name: str, size: int) -> Asset:
+    root = request.app.state.data_root
+    engine = request.app.state.engine
+    with engine.connect() as connection:
+        prior = connection.execute(text("SELECT * FROM assets WHERE id=:id"), {"id": asset_id}).mappings().first()
+    original = file_path(root, asset_id, "originals")
+    thumbnail = file_path(root, asset_id, "thumbnails")
+    if prior and original.is_file() and thumbnail.is_file():
+        return Asset.model_validate(prior)
+
+    image, kind = load_image(path)
+    original.parent.mkdir(parents=True, exist_ok=True)
+    atomic_bytes(original, path.read_bytes())
+    width, height = image.size
+    image.thumbnail((320, 320), Image.Resampling.LANCZOS)
+    atomic_bytes(thumbnail, encoded(image, "WEBP"))
+    fields = {
+        "id": asset_id, "name": name, "width": width, "height": height,
+        "format": kind, "bytes": size,
+    }
+    with engine.begin() as connection:
+        connection.execute(text(
+            "INSERT OR IGNORE INTO assets (id,name,width,height,format,bytes) "
+            "VALUES (:id,:name,:width,:height,:format,:bytes)"
+        ), fields)
+        return Asset.model_validate(connection.execute(text(
+            "SELECT * FROM assets WHERE id=:id"
+        ), {"id": asset_id}).mappings().one())
+
+
+@router.post("/api/assets", response_model=Asset)
+async def upload(request: Request) -> Asset:
+    name = safe_name(unquote(request.headers.get("x-asset-name", "")))
+    hashed = hashlib.sha256()
+    size = 0
+    try:
+        with NamedTemporaryFile(delete=False) as temporary:
+            path = Path(temporary.name)
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise HTTPException(413, "Choose an image under 24 MiB.")
+                hashed.update(chunk)
+                temporary.write(chunk)
+        if size == 0:
+            raise HTTPException(422, "The image file is empty.")
+        return await run_in_threadpool(import_image, request, path, hashed.hexdigest(), name, size)
+    except ClientDisconnect:
+        raise HTTPException(499, "Import cancelled.") from None
+    finally:
+        if "path" in locals():
+            path.unlink(missing_ok=True)
+
+
+@router.get("/api/assets")
+def assets(request: Request) -> list[Asset]:
+    with request.app.state.engine.connect() as connection:
+        rows = connection.execute(text("SELECT * FROM assets ORDER BY created_at DESC, name")).mappings()
+        return [Asset.model_validate(row) for row in rows]
+
+
+@router.post("/api/sample")
+def sample(request: Request) -> list[Asset]:
+    result = []
+    for name in SAMPLE:
+        path = REPO / "fixtures" / name
+        data = path.read_bytes()
+        result.append(import_image(request, path, hashlib.sha256(data).hexdigest(), name, len(data)))
+    return result
+
+
+@router.get("/api/assets/{asset_id}/thumbnail", response_model=None)
+def thumbnail(request: Request, asset_id: str):
+    path = file_path(request.app.state.data_root, asset_id, "thumbnails")
+    if not path.is_file():
+        raise HTTPException(404, "Asset thumbnail not found.")
+    return FileResponse(path, media_type="image/webp")
