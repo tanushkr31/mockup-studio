@@ -35,7 +35,7 @@ def test_local_health_and_upgrade(tmp_path):
             ready = client.get("/api/readiness", headers={"Authorization": "Bearer test-capability"})
             assert ready.json()["inference"] == "not_configured"
             with app.state.engine.connect() as connection:
-                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0003_templates"
+                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0004_batches"
                 if data_root == previous:
                     assert connection.execute(text("SELECT name FROM assets")).scalar() == "example.png"
                     prior = connection.execute(text("SELECT body, template_ref FROM drafts WHERE id=1")).one()

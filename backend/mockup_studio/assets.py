@@ -19,7 +19,8 @@ from .contracts import REPO, Asset
 
 router = APIRouter()
 MAX_BYTES = 24 * 1024 * 1024
-MAX_PIXELS = 25_000_000
+MAX_PIXELS = 48_000_000
+MAX_EDGE = 10_000
 FORMATS = {"PNG", "JPEG", "WEBP"}
 HEX_ID = re.compile(r"[0-9a-f]{64}\Z")
 SAMPLE = ("sample-room.png", "sample-poster.png")
@@ -38,8 +39,10 @@ def load_image(path: Path) -> tuple[Image.Image, str]:
     try:
         with Image.open(path, formats=list(FORMATS)) as source:
             kind = source.format
-            if source.width * source.height > MAX_PIXELS or max(source.size) > 8192:
-                raise HTTPException(413, "Choose an image of at most 25 megapixels and 8192 px per edge.")
+            if source.width * source.height > MAX_PIXELS or max(source.size) > MAX_EDGE:
+                raise HTTPException(413, f"This image is {source.width:,} × {source.height:,} px. "
+                                    f"Choose an image up to {MAX_PIXELS // 1_000_000} megapixels "
+                                    f"and {MAX_EDGE:,} px per edge.")
             if getattr(source, "n_frames", 1) != 1:
                 raise HTTPException(422, "Choose a still image.")
             image = ImageOps.exif_transpose(source)

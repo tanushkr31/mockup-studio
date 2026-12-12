@@ -135,7 +135,7 @@ components:
 
 Workshop Desk keeps source assets and exact placement controls in reach while the room image owns the center. The usual palette, selected by the owner, pairs neutral gray surfaces with blue controls for a workspace that works in daylight and low room light.
 
-The room and artwork stay in full color across appearances. A paired outline and numbered corner markers carry the placement state between the image and inspector.
+The room and artwork stay in full color across appearances. A paired outline and small hollow handles show the placement on the image. Corner names and numbers appear in the inspector.
 
 **Key Characteristics**
 
@@ -181,17 +181,17 @@ The source rail, preview, and placement inspector give the room image most of th
 
 The interface uses tonal layering and 1 px rules. The Activity drawer is the floating surface with a soft upward shadow (`-4px -8px 20px #0002`). The room preview sits on a 24 px grid mat.
 
-**The Placement Outline Rule.** Draw a 3 px dark stroke below a 1 px light stroke and number the four corner markers. Match the selected marker to its coordinate row. The dark and light strokes are `#152840` and `#e8f3ff` across appearances.
+**The Placement Outline Rule.** Draw a 3 px dark stroke below a 1 px light stroke and center a hollow square on each corner. Match the selected marker to its coordinate row. The dark and light strokes are `#152840` and `#e8f3ff` across appearances.
 
 ## Shapes
 
-Use 6 px corners for controls and notices, 5 px for navigation selection and corner rows, 4 px for small markers and thumbnails, and 8 px for the canvas panel and bordered content containers. Use circles for the in-canvas corner handles and connection dot.
+Use 6 px corners for controls and notices, 5 px for navigation selection and corner rows, 4 px for small markers and thumbnails, and 8 px for the canvas panel and bordered content containers. Use square outlines for canvas corner handles and a circle for the connection dot.
 
 ## Components
 
 - **Buttons and fields.** Standard controls have a 34 px minimum height, a 1 px control border, and 6 px by 10 px padding. Secondary buttons hover to the selected surface. The blue primary button darkens on hover. Disabled buttons dim. Keyboard focus uses a 2 px blue outline with 3 px offset. The canvas draws focus inside its boundary, and the divider takes a blue fill on hover and focus.
 - **Navigation.** Each row pairs an icon and text. Hover uses the workspace tone. The current page uses blue text, a selected surface, and `aria-current`.
-- **Corner controls.** A matching number identifies each canvas handle and inspector row. The selected row uses a blue border and a filled number. The compact X and Y inputs show percent values and give keyboard users exact control over placement.
+- **Corner controls.** Canvas handles have an 8 px hollow square and a 32 px drag target. Inspector rows identify each corner by name and number. The selected row uses a blue border and a filled number. The compact X and Y inputs show percent values and give keyboard users exact control over placement.
 - **Wall layout.** The same corner controls set the wall plane. Slot badges sit above the artwork and highlight the selected slot. Dashed guides mark obstacles. The Placement inspector scrolls independently on desktop so the room stays in view while editing measurements. Keep clear, reset and remove actions next to the slot picker. After removal, focus the picker or Add slots if the wall is empty.
 - **Workspace feedback.** The preview's empty state centers Import room and Try a sample. The status strip pairs a dot with connection text. Activity displays the operation and shows indeterminate progress during an unmeasured render. Reduced-motion settings suppress smooth scrolling and transitions.
 
@@ -214,7 +214,7 @@ Use 6 px corners for controls and notices, 5 px for navigation selection and cor
 
 **THESIS** — Keep source assets and exact placement controls in reach while the image owns the center.
 
-**OWN-WORLD** — Blue control states and neutral surfaces frame a paired outline and numbered corners over the room.
+**OWN-WORLD** — Blue control states and neutral surfaces frame a paired outline and hollow corner handles over the room.
 
 **STORY** — Import a room, choose artwork, align a poster and export a mockup. The sample follows the same workflow.
 

@@ -34,6 +34,7 @@ type EditorState = {
   undo: () => void;
   redo: () => void;
   upload: (file: File, source?: Source) => Promise<void>;
+  uploadFolder: (files: File[], limit?: number) => Promise<{ name: string; id: string }[] | undefined>;
   sample: () => Promise<void>;
   cancelImport: () => void;
   save: () => void;
@@ -152,6 +153,7 @@ export const useEditor = create<EditorState>((set, get) => {
       const { draft } = get();
       if (!draft) return;
       const next = { ...draft, ...patch };
+      if (draft.backgroundId !== next.backgroundId) delete next.layers;
       if (next.wall && draft.backgroundId !== next.backgroundId) {
         next.wall = { ...next.wall, calibrated: false };
       }
@@ -175,6 +177,28 @@ export const useEditor = create<EditorState>((set, get) => {
       const [next, ...rest] = future;
       set({ ...next, past: [...past, { draft, templateOrigin, format }], future: rest, error: "" });
       persist(next.draft);
+    },
+    async uploadFolder(files, limit = 2000) {
+      const imported: { name: string; id: string }[] = [];
+      const complete = await operation("Importing folder", async () => {
+        const images = files.filter(file => /\.(png|jpe?g|webp)$/i.test(file.name));
+        if (!images.length || images.length > 2000) throw Error("Choose a folder containing 1 to 2,000 PNG, JPEG or WebP images.");
+        if (images.length > limit) throw Error("Limit each batch to 2,000 outputs.");
+        const controller = new AbortController();
+        uploadController = controller;
+        try {
+          for (const [index, file] of images.entries()) {
+            controller.signal.throwIfAborted();
+            set({ operation: { name: "Importing folder", state: "running", detail: index + " of " + images.length + " imported" } });
+            if (file.size > 24 * 1024 * 1024) throw Error(file.name + " exceeds 24 MiB.");
+            const asset = await json<Asset>("/assets", { method: "POST", body: file, signal: controller.signal,
+              headers: { "x-asset-name": encodeURIComponent(file.name) } });
+            rememberAssets([asset]);
+            imported.push({ name: file.name, id: asset.id });
+          }
+        } finally { uploadController = undefined; }
+      });
+      return complete ? imported : undefined;
     },
     async upload(file, source) {
       await operation("Importing image", async () => {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { body, json } from "./api";
 import type { components } from "./contracts/api";
-import type { Layout, PhysicalWall, WallSlot } from "./contracts/layout";
+import type { Layout, PhysicalWall, Point, WallSlot } from "./contracts/layout";
 import { useEditor } from "./editorState";
 
 export const paperSizes = {
@@ -17,6 +17,24 @@ export const presets = {
   custom: "Custom layout",
 } as const;
 export type Preset = keyof typeof presets;
+
+// Invert the unit-square-to-wall homography used by the renderer at the grab point.
+export function wallPoint(wall: PhysicalWall, point: Point): Point | null {
+  const [a, b, c, d] = wall.corners;
+  const bx = b.x - c.x, by = b.y - c.y;
+  const dx = d.x - c.x, dy = d.y - c.y;
+  const sx = a.x - b.x + c.x - d.x, sy = a.y - b.y + c.y - d.y;
+  const det = bx * dy - by * dx;
+  if (Math.abs(det) < 1e-12) return null;
+  const g = (sx * dy - sy * dx) / det, h = (bx * sy - by * sx) / det;
+  const ux = b.x - a.x + g * (b.x - point.x), uy = b.y - a.y + g * (b.y - point.y);
+  const vx = d.x - a.x + h * (d.x - point.x), vy = d.y - a.y + h * (d.y - point.y);
+  const divisor = ux * vy - uy * vx;
+  if (Math.abs(divisor) < 1e-12) return null;
+  const x = point.x - a.x, y = point.y - a.y;
+  return { x: wall.widthMm * (x * vy - y * vx) / divisor,
+    y: wall.heightMm * (ux * y - uy * x) / divisor };
+}
 
 export const defaultSlotSettings = { rotationDeg: 0, frame: "none", borderMm: 12, fit: "contain" } as const;
 

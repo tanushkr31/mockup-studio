@@ -5,10 +5,12 @@ import {
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { json, type Readiness } from "./api";
 import { AssetLibrary } from "./Assets";
+import { BatchConnection, BatchStatus, BatchStudio, JobList } from "./Batch";
 import { EditorCanvas, Placement, Sources } from "./Editor";
 import { useEditor } from "./editorState";
-import { Divider, EmptyState } from "./Shell";
+import { Divider } from "./Shell";
 import { TemplateLibrary } from "./Templates";
+import { ModelStatus, Scenes } from "./Scenes";
 import { useAppearance, type Appearance } from "./theme";
 import { useWallInspection } from "./wallLayout";
 import "./studio.css";
@@ -18,6 +20,7 @@ const pages = [
   { id: "assets", name: "Assets", Icon: Images },
   { id: "templates", name: "Templates", Icon: Layers },
   { id: "batch", name: "Batch Studio", Icon: Blocks },
+  { id: "scenes", name: "Scene Studio", Icon: Images },
   { id: "system", name: "System Centre", Icon: MonitorCog },
 ] as const;
 function currentPage() {
@@ -45,7 +48,6 @@ function editorShortcut(event: KeyboardEvent) {
   if (!(target instanceof Element && target.closest(".canvas-stage, .canvas-toolbar"))) return;
   if (key === "+") return "plus";
   if (event.shiftKey) return;
-  if (key === "p") return "P";
   if (key === "=" || key === "-" || key === "0") return key;
 }
 
@@ -104,6 +106,7 @@ export function Studio() {
   const title = pages.find(({ id }) => id === page)!.name;
   const widths = { "--left-width": left + "px", "--right-width": right + "px" } as CSSProperties;
   return <div className="studio" ref={studio}>
+    <BatchConnection />
     <a href="#workspace" className="skip-link" onClick={(event) => {
       event.preventDefault(); document.getElementById("workspace")?.focus();
     }}>Skip to workspace</a>
@@ -151,10 +154,8 @@ export function Studio() {
         {page === "editor" && <EditorCanvas selected={selected} onSelect={selectCorner} />}
         {page === "assets" && <AssetLibrary />}
         {page === "templates" && <TemplateLibrary />}
-        {page === "batch" && <EmptyState icon={<Blocks size={28} />}
-          title="No batch jobs" detail="You can export a single mockup from the Layout Designer.">
-          <a className="button" href="#editor">Open Layout Designer</a>
-        </EmptyState>}
+        {page === "batch" && <BatchStudio />}
+        {page === "scenes" && <Scenes />}
         {page === "system" && <section className="diagnostics" aria-label="Readiness">
           <h2>Local readiness</h2>
           <dl>
@@ -173,6 +174,7 @@ export function Studio() {
             {Array.isArray(diagnostics.adapters) && diagnostics.adapters.map((adapter: { Name: string; DriverVersion: string }) =>
               <div key={adapter.Name}><dt>{adapter.Name}</dt><dd>{adapter.DriverVersion}</dd></div>)}
           </dl>}
+          <ModelStatus />
         </section>}
       </main>
       {page === "editor" && <>
@@ -189,7 +191,8 @@ export function Studio() {
         <span>{operation.state === "running" ? "In progress" : operation.state === "succeeded" ? "Complete" : "Failed"}</span>
         {operation.state === "running" && <progress aria-label={operation.name} />}
         {operation.detail && <p className="error-text">{operation.detail}</p>}
-      </div> : <p>No operations in progress.</p>}
+      </div> : null}
+      <JobList />
     </section>}
     <footer className="status-strip">
       <span className={readiness ? "connected" : ""} role="status">
@@ -197,7 +200,7 @@ export function Studio() {
       </span>
       <button className="status-action" aria-expanded={activity} aria-controls="activity-drawer"
         onClick={() => setActivity(!activity)}><Activity size={15} />
-        {operation?.state === "running" ? operation.name + "…" : "Activity"}</button>
+        {operation?.state === "running" ? operation.name + "…" : "Activity"}<BatchStatus /></button>
     </footer>
   </div>;
 }

@@ -39,6 +39,21 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   }
 
   let wall = await savedWall();
+  const box = (await page.locator(".canvas-stage canvas").first().boundingBox())!;
+  const width = Math.min(box.width - 32, (box.height - 32) * 1.5);
+  const height = width / 1.5;
+  const moved = wall.slots[1];
+  const x = box.x + (box.width - width) / 2 + width * .5;
+  const y = box.y + (box.height - height) / 2 + height * .395;
+  await expect(page.getByText("Wall geometry is valid.")).toBeVisible();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + height * .055, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await savedWall()).slots[1].yMm).toBeGreaterThan(moved.yMm + 85);
+  expect((await savedWall()).slots[0]).toEqual(wall.slots[0]);
+  await page.getByRole("button", { name: "Undo" }).click();
+  expect((await savedWall()).slots).toEqual(wall.slots);
   expect(wall.slots[2].xMm + wall.slots[2].artworkWidthMm - wall.slots[0].xMm).toBe(951);
   await expect(page.getByText("Wall geometry is valid.")).toBeVisible();
   await page.getByText("Wall calibration and spacing", { exact: true }).click();

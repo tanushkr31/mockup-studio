@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 import cv2
 import numpy as np
 from fastapi import APIRouter, Header, HTTPException, Request, Response
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from sqlalchemy import text
 
 from .assets import encoded, file_path, load_image
@@ -82,10 +82,11 @@ def poster_surface(art: Image.Image, layout: dict, dest: np.ndarray) -> Image.Im
 def compose(background: Image.Image, art: Image.Image, layout: dict) -> Image.Image:
     destination = quad_from(layout) * (np.asarray(background.size) - 1)
     surface = poster_surface(art, layout, destination)
-    return composite_surface(background, surface, destination)
+    return composite_surface(background, surface, destination, layout.get("layers", {}).get("shadow", False))
 
 
-def composite_surface(background: Image.Image, surface: Image.Image, destination: np.ndarray) -> Image.Image:
+def composite_surface(background: Image.Image, surface: Image.Image, destination: np.ndarray,
+                      shadow: bool = False) -> Image.Image:
     origin = np.maximum(0, np.floor(destination.min(axis=0)).astype(int) - 2)
     end = np.minimum(background.size, np.ceil(destination.max(axis=0)).astype(int) + 3)
     extent = tuple(map(int, end - origin))
@@ -98,6 +99,13 @@ def composite_surface(background: Image.Image, surface: Image.Image, destination
     warped = cv2.warpPerspective(np.asarray(surface.convert("RGBa")), matrix, extent,
                                  flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     layer = Image.fromarray(warped, mode="RGBa").convert("RGBA")
+    if shadow:
+        offset = max(1, round(min(background.size) * .004))
+        alpha = Image.new("L", background.size)
+        ImageDraw.Draw(alpha).polygon([tuple(p) for p in destination + [offset, 2*offset]], fill=92)
+        shade = Image.new("RGBA", background.size)
+        shade.putalpha(alpha.filter(ImageFilter.GaussianBlur(offset)))
+        background.alpha_composite(shade)
     background.alpha_composite(layer, tuple(map(int, origin)))
     return background
 
@@ -146,7 +154,7 @@ def wall_surface(art: Image.Image, slot: dict, dest: np.ndarray, split: tuple | 
     return surface
 
 
-def render_wall(request: Request, background: Image.Image, wall: dict, preview: bool) -> None:
+def render_wall(request: Request, background: Image.Image, wall: dict, preview: bool, shadow: bool = False) -> None:
     if not preview and not wall["slots"]:
         raise HTTPException(422, "Add a slot before exporting.")
     if min(background.size) <= 1:
@@ -167,19 +175,40 @@ def render_wall(request: Request, background: Image.Image, wall: dict, preview: 
             art = load_source(request, art_id)
             last_id = art_id
         dest = project(wall, rectangle(slot)) * (np.asarray(background.size) - 1)
-        composite_surface(background, wall_surface(art, slot, dest, crops.get(slot["id"])), dest)
+        composite_surface(background, wall_surface(art, slot, dest, crops.get(slot["id"])), dest, shadow)
 
 
-def render(request: Request, layout: dict, preview: bool, preview_size: int = 1440) -> Image.Image:
+def render(request: Request, layout: dict, preview: bool, preview_size: int = 1440,
+           background_image: Image.Image | None = None, long_edge: int = 0) -> Image.Image:
     if not layout["backgroundId"]:
         raise HTTPException(422, "Choose a room background first.")
-    background = load_source(request, layout["backgroundId"])
+    background = background_image if background_image is not None else load_source(request, layout["backgroundId"])
+    original_size = background.size
     if preview:
         background.thumbnail((preview_size, preview_size), Image.Resampling.LANCZOS)
+    elif long_edge and long_edge != max(background.size):
+        scale = long_edge / max(background.size)
+        background = background.resize(tuple(max(1, round(n * scale)) for n in background.size),
+                                       Image.Resampling.LANCZOS)
+    layers = layout.get("layers", {})
+    base = background.copy() if layers.get("mask") else None
     if wall := layout.get("wall"):
-        render_wall(request, background, wall, preview)
+        render_wall(request, background, wall, preview, layers.get("shadow", False))
     elif layout["artworkId"]:
         compose(background, load_source(request, layout["artworkId"]), layout)
+    for key in ("overlay", "mask"):
+        if asset := layers.get(key):
+            layer = load_source(request, asset)
+            if layer.size != original_size:
+                raise HTTPException(422, "Finishing layers must match the room image dimensions.")
+            if layer.size != background.size:
+                layer = layer.resize(background.size, Image.Resampling.LANCZOS)
+            if key == "mask":
+                background.paste(base, mask=layer.convert("L"))
+            else:
+                opacity = layers.get("opacity", 20) / 100
+                layer.putalpha(layer.getchannel("A").point([round(value * opacity) for value in range(256)]))
+                background.alpha_composite(layer)
     return background
 
 

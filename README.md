@@ -22,6 +22,8 @@ After pulling updates, run `.\scripts\repair.ps1 -Profile Developer` to stop the
 
 ### From a prebuilt Windows bundle
 
+For the **Windows offline ZIP**, extract the entire archive and double-click **Mockup Studio.cmd** inside the MockupStudio folder. This edition includes Python, the CPU renderer and the built interface. It runs without a model download or developer tools. Close the previous Studio session with its stop script before switching builds. Your library and queue live in the selected data folder.
+
 If you have a prebuilt Windows ZIP, extract it and open PowerShell in the extracted `MockupStudio` folder. The Lightweight profile uses the bundled interface and provisions the Python runtime and dependencies.
 
 ```powershell
@@ -47,7 +49,13 @@ The launcher opens your browser at `http://127.0.0.1:8765` with a session token.
 
 ## Generate multiple mockups from an imported template
 
-Automatic batch rendering is planned for T12–T13. In the current version, export each artwork or artwork set from the same template.
+In **Batch Studio**, choose a saved template and select **Add folder of images**. Studio prepares one output for each PNG, JPEG or WebP, named after its source file. Each output uses its image in every artwork slot of the selected template. Choose the format and output size, select **Check outputs** to review the first preview and destination, then select **Queue batch**.
+
+For sets with different images in different slots, choose artwork for each slot or split group and select **Add output**, or use **Import mapping CSV**.
+
+Activity shows completed counts, measured render time and available controls. Pause and cancel take effect at item boundaries. Relaunch with the same data folder to continue interrupted work. A failed job retains completed images. Resolve the recorded problem and select **Retry**. **Open output folder** takes you to every generated image. **Download ZIP** includes the completed files and a manifest.
+
+For a manual series in the editor, follow the steps below.
 
 1. Open **Templates**, click **Import package**, and select your `.mockup` file. If it is already in the library, use the existing entry.
 2. Find the imported template and click **Open in editor** to load its room and poster placement.
@@ -96,3 +104,11 @@ try {
     .\scripts\stop.ps1 -DataRoot $testRoot
 }
 ```
+
+## Scene Studio and finishing layers
+
+Scene Studio includes an offline illustrated fixture for trying scene approval and template creation. Pick a preset, edit the prompt, choose a seed and generate variants. Save an approved variant as a template, then map your artwork in Layout Designer. A visual reference can be imported and recorded with licence notes. The native generator receives the text prompt.
+
+For optional native generation, review the licence linked in `manifests/scene-runtime.json` and run `.\scripts\install-scene.ps1 -Model sd15` (about 4.3 GB) or use `sdxl` (about 7 GB). Supply the same `-DataRoot` as Studio. The installer resumes partial downloads and verifies pinned SHA-256 digests. System Centre checks for the files. The native adapter selects Vulkan explicitly. Actual model inference on the target GPUs remains unverified.
+
+Under **Placement → Finishing layers**, select a room-sized grayscale foreground mask or a transparent reflection or lighting overlay. White mask pixels restore the original foreground. Choose overlay opacity and contact shadows, then save a new template revision to share those settings.

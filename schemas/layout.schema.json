@@ -29,6 +29,16 @@
         }
       ]
     },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mask": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "overlay": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "opacity": {"type": "integer", "minimum": 0, "maximum": 100},
+        "shadow": {"type": "boolean"}
+      }
+    },
     "corners": {
       "type": "array",
       "items": {

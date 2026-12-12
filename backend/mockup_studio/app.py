@@ -1,10 +1,11 @@
+import asyncio
 import json
 import os
 from contextlib import asynccontextmanager
 from hmac import compare_digest
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,9 +13,12 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
 from .assets import router as assets_router
+from .batches import Scheduler, snapshot
+from .batches import router as batch_router
 from .contracts import REPO, Health, Readiness
 from .db import migrate, open_database
 from .rendering import router as render_router
+from .scenes import router as scene_router
 from .templates import router as template_router
 
 
@@ -45,7 +49,9 @@ def create_app(
         try:
             migrate(engine)
             app.state.engine = engine
-            yield
+            app.state.scheduler = Scheduler(root, engine)
+            with app.state.scheduler.active():
+                yield
         finally:
             engine.dispose()
 
@@ -69,6 +75,14 @@ def create_app(
             provided = request.headers.get("authorization", "")
             if not provided.isascii() or not compare_digest(provided, f"Bearer {token}"):
                 return error(401, "invalid_session", "Open the current Studio link from start.ps1.")
+            if request.method == "POST" and request.url.path in {
+                "/api/jobs", "/api/jobs/csv", "/api/jobs/preflight", "/api/jobs/preview", "/api/scenes"
+            }:
+                length = request.headers.get("content-length", "")
+                if not length.isdecimal() or "transfer-encoding" in request.headers:
+                    return error(411, "length_required", "Send a mapping with a known size.")
+                if int(length) > 8 * 1024 * 1024:
+                    return error(413, "mapping_too_large", "Keep batch mappings below 8 MiB.")
         response = await call_next(request)
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -115,6 +129,32 @@ def create_app(
     app.include_router(assets_router)
     app.include_router(render_router)
     app.include_router(template_router)
+    app.include_router(batch_router)
+    app.include_router(scene_router)
+
+    @app.websocket("/api/events")
+    async def events(socket: WebSocket):
+        if socket.headers.get("host") != host or socket.headers.get("origin") not in origins:
+            await socket.close(code=1008)
+            return
+        await socket.accept()
+        try:
+            supplied = await asyncio.wait_for(socket.receive_text(), timeout=5)
+            if not supplied.isascii() or not compare_digest(supplied, token):
+                await socket.close(code=1008)
+                return
+            seq = -1
+            while True:
+                state = await asyncio.to_thread(snapshot, app.state.engine)
+                if state["seq"] != seq:
+                    await socket.send_json(state)
+                    seq = state["seq"]
+                try:
+                    await asyncio.wait_for(socket.receive_text(), timeout=0.75)
+                except TimeoutError:
+                    pass
+        except (TimeoutError, WebSocketDisconnect):
+            return
 
     @app.post("/api/shutdown", include_in_schema=False)
     async def shutdown(request: Request):

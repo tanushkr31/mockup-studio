@@ -34,7 +34,7 @@ MAX_PACKAGE = 128 * 1024 * 1024
 MAX_MANIFEST = 128 * 1024
 MAX_PREVIEW = 512 * 1024
 CHUNK = 256 * 1024
-MAX_ENTRIES = 27  # Manifest, thumbnail, room, and up to 24 mapped sources.
+MAX_ENTRIES = 29  # Manifest, thumbnail, room, up to 24 artworks and two finishing layers.
 ZIP_END = Struct("<4s4H2LH")
 package_slots = BoundedSemaphore(2)
 template_schema = json.loads((REPO / "schemas/template.schema.json").read_text(encoding="utf-8"))
@@ -110,7 +110,8 @@ def referenced_assets(layout: dict) -> set[str]:
         artwork = [item["artworkId"] for item in wall["slots"] + wall["splitGroups"]]
     else:
         artwork = [layout["artworkId"]]
-    return {item for item in [layout["backgroundId"], *artwork] if item}
+    layers = layout.get("layers", {})
+    return {item for item in [layout["backgroundId"], *artwork, layers.get("mask"), layers.get("overlay")] if item}
 
 
 def digest(data: bytes) -> str:
@@ -189,7 +190,7 @@ def save_revision(request: Request, payload: SaveTemplate, template_id: str | No
     for tag in payload.tags:
         tags.setdefault(tag.casefold(), tag)
     metadata["tags"] = list(tags.values())
-    manifest = {**metadata, "schemaVersion": 1, "rendererMinVersion": 1, "layout": layout,
+    manifest = {**metadata, "schemaVersion": 1, "rendererMinVersion": 2 if layout.get("layers") else 1, "layout": layout,
                 "backgroundId": layout["backgroundId"], "assets": pinned,
                 "preview": {"sha256": digest(thumbnail), "bytes": len(thumbnail)}}
     with engine.begin() as connection:
@@ -339,12 +340,14 @@ def archive_members(archive: ZipFile) -> dict:
 
 def read_manifest(archive: ZipFile, members: dict) -> dict:
     manifest = json.loads(archive.read(members["manifest.json"]).decode("utf-8"))
-    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1 or manifest.get("rendererMinVersion") != 1:
+    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1 or manifest.get("rendererMinVersion") not in (1, 2):
         raise HTTPException(422, "This template package requires a different Studio version.")
     if next(manifest_validator.iter_errors(manifest), None):
         raise HTTPException(422, "The template package manifest is invalid.")
     TemplateMetadata(**{key: manifest[key] for key in TemplateMetadata.model_fields})
     layout = snapshot(manifest["layout"])
+    if manifest["rendererMinVersion"] != (2 if layout.get("layers") else 1):
+        raise HTTPException(422, "The renderer version does not match the layout.")
     assets = {asset["id"] for asset in manifest["assets"]}
     if (layout != manifest["layout"] or layout["backgroundId"] != manifest["backgroundId"]
             or len(assets) != len(manifest["assets"]) or assets != referenced_assets(layout)

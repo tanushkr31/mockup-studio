@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+import { resolve } from "node:path";
+
+test.use({ channel: "msedge", viewport: { width: 1280, height: 800 } });
+
+test("approve a fixture scene, map artwork and export a durable batch", async ({ page }) => {
+  const url = process.env.MOCKUP_SMOKE_URL!;
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(url);
+  await page.getByRole("link", { name: "Scene Studio" }).click();
+  await page.getByRole("button", { name: "Generate background" }).click();
+  await page.getByRole("button", { name: "Save as template and open" }).first().click({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "Layout Designer" })).toBeVisible();
+  await page.getByRole("link", { name: "Batch Studio" }).click();
+  await page.getByRole("combobox", { name: "Template", exact: true }).selectOption({ index: 1 });
+  await page.getByRole("combobox", { name: "Poster", exact: true }).selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Add output" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Add folder of images" }).click();
+  await (await chooser).setFiles(resolve(process.cwd(), "../../fixtures"));
+  await expect(page.getByRole("heading", { name: "3 prepared outputs" })).toBeVisible();
+  await page.getByRole("button", { name: "Check outputs" }).click();
+  await expect(page.getByAltText("First output preview")).toBeVisible();
+  const folder = resolve(process.cwd(), "../../runtime/release-review");
+  await page.screenshot({ path: resolve(folder, "batch-light.png") });
+  await page.getByLabel("Appearance").selectOption("dark");
+  await page.setViewportSize({ width: 390, height: 850 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({ path: resolve(folder, "batch-dark-mobile.png") });
+  await page.getByRole("button", { name: "Queue batch" }).click();
+  await page.getByRole("link", { name: "Assets", exact: true }).click();
+  await page.getByRole("button", { name: /^Activity/ }).click();
+  await expect(page.getByRole("article").filter({ hasText: "Poster batch" }).first()).toContainText("succeeded", { timeout: 30000 });
+  await page.reload();
+  await page.getByRole("link", { name: "Batch Studio" }).click();
+  const row = page.getByRole("article").filter({ hasText: "Poster batch" }).first();
+  await expect(row).toContainText("3 of 3 exported");
+  const downloaded = page.waitForEvent("download");
+  await row.getByRole("button", { name: "Download first image" }).click();
+  expect((await downloaded).suggestedFilename()).toBe("mockup-001.png");
+  expect(errors).toEqual([]);
+});

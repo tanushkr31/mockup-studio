@@ -83,11 +83,24 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   await stage.press("Digit0");
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
   await stage.press("p");
+  await expect(page.getByRole("button", { name: "Pan canvas" })).toHaveAttribute("aria-pressed", "false");
+  await stage.press("Space");
   await expect(page.getByRole("button", { name: "Pan canvas" })).toHaveAttribute("aria-pressed", "true");
-  await stage.press("p");
+  await stage.press("Space");
+  await expect(page.getByRole("button", { name: "Pan canvas" })).toHaveAttribute("aria-pressed", "false");
   const box = (await canvas.boundingBox())!;
   const imageWidth = Math.min(box.width - 32, (box.height - 32) * 1.5);
   const imageHeight = imageWidth / 1.5;
+  const centerX = box.x + (box.width - imageWidth) / 2 + .506 * imageWidth;
+  const centerY = box.y + (box.height - imageHeight) / 2 + .428 * imageHeight;
+  await page.mouse.move(centerX, centerY);
+  await page.mouse.down();
+  await page.mouse.move(centerX + imageWidth * .04, centerY + 6, { steps: 5 });
+  await page.mouse.up();
+  const leftField = page.getByRole("spinbutton", { name: "Top left X percent" });
+  await expect.poll(async () => Number(await leftField.inputValue())).toBeGreaterThan(44);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(leftField).toHaveValue("40.7");
   const topRightX = box.x + (box.width - imageWidth) / 2 + .605 * imageWidth;
   const topRightY = box.y + (box.height - imageHeight) / 2 + .205 * imageHeight;
   await page.mouse.move(topRightX, topRightY);
@@ -109,6 +122,17 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   await expect(topLeft).toHaveValue("42");
   await expect(canvas).toBeVisible();
   await page.screenshot({ path: resolve(folder, "editor-light.png") });
+  const canvasPixels = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  const withEdges = await canvasPixels();
+  await canvas.click({ position: { x: 5, y: 5 } });
+  const editEdges = page.getByRole("button", { name: "Edit edges", exact: true });
+  await expect(editEdges).toBeVisible();
+  await expect.poll(canvasPixels).not.toBe(withEdges);
+  await editEdges.press("Enter");
+  await expect.poll(canvasPixels).toBe(withEdges);
+  await page.getByRole("button", { name: "Done editing edges" }).press("Enter");
+  await page.reload();
+  await expect(editEdges).toBeVisible();
 
   async function exportHash() {
     const pending = page.waitForEvent("download");

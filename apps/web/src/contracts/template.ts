@@ -1,6 +1,6 @@
 export interface TemplateManifest {
   schemaVersion: 1;
-  rendererMinVersion: 1;
+  rendererMinVersion: 1 | 2;
   templateId: string;
   revision: number;
   title: string;
@@ -14,7 +14,7 @@ export interface TemplateManifest {
   layout: Layout;
   /**
    * @minItems 1
-   * @maxItems 25
+   * @maxItems 27
    */
   assets: [TemplateAsset, ...TemplateAsset[]];
   preview: TemplatePreview;
@@ -23,6 +23,12 @@ export interface Layout {
   schemaVersion: 1;
   backgroundId: string | null;
   artworkId: string | null;
+  layers?: {
+    mask?: string | null;
+    overlay?: string | null;
+    opacity?: number;
+    shadow?: boolean;
+  };
   /**
    * @minItems 4
    * @maxItems 4

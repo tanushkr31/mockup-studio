@@ -12,8 +12,9 @@ import { requestRender } from "./api";
 import type { Layout, Point } from "./contracts/layout";
 import { activeSlot, defaultCornerPlacement, useEditor, type ExportFormat } from "./editorState";
 import { EmptyState } from "./Shell";
+import { FinishingLayers } from "./FinishingLayers";
 import { SaveTemplate } from "./Templates";
-import { useWallInspection } from "./wallLayout";
+import { useWallInspection, wallPoint } from "./wallLayout";
 import { WallPlacement, WallPreset } from "./WallPlacement";
 
 const corners = ["Top left", "Top right", "Bottom right", "Bottom left"];
@@ -94,6 +95,17 @@ export function EditorCanvas({ selected, onSelect }: {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
   const [panMode, setPanMode] = useState(false);
+  const [finishedRoom, setFinishedRoom] = useState(() => sessionStorage.getItem("finishedEdgeRoom"));
+  const editingEdges = Boolean(wall) || finishedRoom !== draft?.backgroundId;
+  function setEdgeEditing(editing: boolean) {
+    const roomId = editing ? null : draft?.backgroundId ?? null;
+    if (roomId) sessionStorage.setItem("finishedEdgeRoom", roomId);
+    else sessionStorage.removeItem("finishedEdgeRoom");
+    setFinishedRoom(roomId);
+  }
+  function finishEdges() {
+    if (editingEdges && !wall && draft?.artworkId && !panMode) setEdgeEditing(false);
+  }
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragged, setDragged] = useState<{ index: number; value: Point }>();
   useEffect(() => {
@@ -122,6 +134,26 @@ export function EditorCanvas({ selected, onSelect }: {
     update(wall ? { wall: { ...wall, corners: next, calibrated: false } } : { corners: next });
     setDragged(undefined);
   }
+  function dropSlot(group: Konva.Group, id?: string) {
+    const offset = group.position();
+    const pointer = group.getParent()?.getRelativePointerPosition();
+    group.position({ x: 0, y: 0 });
+    if (!draft || !pointer || !width || !height) return;
+    if (wall && id) {
+      const start = wallPoint(wall, { x: (pointer.x - offset.x) / width, y: (pointer.y - offset.y) / height });
+      const end = wallPoint(wall, { x: pointer.x / width, y: pointer.y / height });
+      if (!start || !end) return;
+      update({ wall: { ...wall, slots: wall.slots.map(slot => slot.id === id ? {
+        ...slot, xMm: Math.min(20000, Math.max(0, slot.xMm + end.x - start.x)),
+        yMm: Math.min(20000, Math.max(0, slot.yMm + end.y - start.y)),
+      } : slot) } });
+    } else if (!wall) {
+      const xs = draft.corners.map(p => p.x), ys = draft.corners.map(p => p.y);
+      const dx = Math.max(-Math.min(...xs), Math.min(1 - Math.max(...xs), offset.x / width));
+      const dy = Math.max(-Math.min(...ys), Math.min(1 - Math.max(...ys), offset.y / height));
+      update({ corners: draft.corners.map(p => ({ x: p.x + dx, y: p.y + dy })) as Layout["corners"] });
+    }
+  }
   return <>
     <div className="canvas-toolbar" aria-label="Canvas tools">
       <div className="tool-group history-tools">
@@ -143,12 +175,15 @@ export function EditorCanvas({ selected, onSelect }: {
             <dl>
               <div><dt>Zoom in / out</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd></div>
               <div><dt>Fit to canvas</dt><dd><kbd>0</kbd></dd></div>
-              <div><dt>Toggle pan</dt><dd><kbd>P</kbd></dd></div>
+              <div><dt>Toggle pan on focused canvas</dt><dd><kbd>Space</kbd></dd></div>
             </dl>
           </div>
         </details>
       </div>
       <div className="tool-group">
+        {image && !wall && draft?.artworkId && <button onClick={() => setEdgeEditing(!editingEdges)}>
+          {editingEdges ? "Done editing edges" : "Edit edges"}
+        </button>}
         <button className="icon-button" aria-label="Zoom out" title="Zoom out (-)" aria-keyshortcuts="-" disabled={!image || zoom <= .5}
           onClick={() => setZoom((value) => Math.max(.5, value - .25))}><Minus size={16} /></button>
         <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
@@ -157,15 +192,21 @@ export function EditorCanvas({ selected, onSelect }: {
         <button className="icon-button" aria-label="Fit to canvas" title="Fit to canvas (0)"
           aria-keyshortcuts="0" disabled={!image}
           onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}><Maximize2 size={16} /></button>
-        <button className="icon-button" aria-label="Pan canvas" title="Pan canvas (P)" aria-keyshortcuts="P" aria-pressed={panMode}
+        <button className="icon-button" aria-label="Pan canvas" title="Pan canvas (Space)" aria-keyshortcuts="Space" aria-pressed={panMode}
           disabled={!image} onClick={() => setPanMode(!panMode)}><Move size={16} /></button>
       </div>
     </div>
     <div className={"canvas-panel " + (image ? "has-image" : "")}>
       <div className="canvas-stage" ref={stageBox} tabIndex={image ? 0 : undefined}
-        aria-label={wall ? "Room canvas. Use Placement to select a slot or edit the wall corners." :
-          "Room canvas. Use corner position fields to move corners with the keyboard."}
+        aria-label={!editingEdges ? "Room preview. Choose Edit edges to adjust the poster." :
+          wall ? "Room canvas. Drag inside a slot to move it, or edit its X and Y in Placement." :
+          "Room canvas. Drag inside the poster to move it, or use the corner position fields."}
         onKeyDown={(event) => {
+          if (image && event.key === " " && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+            event.preventDefault();
+            if (!event.repeat) setPanMode(value => !value);
+            return;
+          }
           if (!panMode || !event.key.startsWith("Arrow")) return;
           event.preventDefault();
           setPan(({ x, y }) => ({
@@ -174,7 +215,9 @@ export function EditorCanvas({ selected, onSelect }: {
           }));
         }}>
         {image && size.width > 24 && size.height > 24 && <Stage width={size.width} height={size.height}
-          className={panMode ? "panning" : ""}>
+          className={panMode ? "panning" : ""} onPointerClick={event => {
+            if (event.target === event.currentTarget || event.target.getClassName() === "Image") finishEdges();
+          }}>
           <Layer>
             <Group x={(size.width - width) / 2 + pan.x} y={(size.height - height) / 2 + pan.y}
               draggable={panMode} onDragEnd={(event) => {
@@ -195,7 +238,8 @@ export function EditorCanvas({ selected, onSelect }: {
                   const y = (points[0][1] + points[1][1]) * height / 2 - 20;
                   const showLabel = selectedSlot || Math.abs(points[1][0] - points[0][0]) * width >= 42;
                   const label = wall.slots.find((slot) => slot.id === id)?.label;
-                  return <Group key={id}>
+                  return <Group key={id} draggable={!panMode} onDragStart={select}
+                    onDragEnd={event => dropSlot(event.currentTarget as Konva.Group, id)}>
                     <Line closed points={path} stroke="#152840" strokeWidth={selectedSlot ? 4 : 3} listening={false} />
                     <Line closed points={path} stroke={selectedSlot ? "#9fcaff" : "#e8f3ff"} strokeWidth={selectedSlot ? 2 : 1}
                       fill="transparent" onClick={select} onTap={select} />
@@ -206,21 +250,24 @@ export function EditorCanvas({ selected, onSelect }: {
                   </Group>;
                 })}
               </>}
-              {(wall || draft?.artworkId) && points && <>
+              {editingEdges && (wall || draft?.artworkId) && points && <Group draggable={!wall && !panMode}
+                onDragEnd={event => {
+                  if (event.target === event.currentTarget) dropSlot(event.currentTarget as Konva.Group);
+                }}>
                 <Line closed points={points.flatMap(({ x, y }) => [x * width, y * height])} stroke="#152840" strokeWidth={3} listening={false} />
-                <Line closed points={points.flatMap(({ x, y }) => [x * width, y * height])} stroke="#e8f3ff" strokeWidth={1} listening={false} />
+                <Line closed points={points.flatMap(({ x, y }) => [x * width, y * height])} stroke="#e8f3ff" strokeWidth={1}
+                  listening={!wall} fill={wall ? undefined : "transparent"} />
                 {points.map(({ x, y }, index) => <Group key={index} x={x * width} y={y * height}
                   draggable={!panMode} onClick={() => onSelect(index)} onTap={() => onSelect(index)}
                   onDragStart={() => onSelect(index)}
                   onDragMove={(event) => changePoint(index, event.currentTarget as Konva.Group, false)}
                   onDragEnd={(event) => changePoint(index, event.currentTarget as Konva.Group, true)}>
                   <Circle radius={16} fill="transparent" />
-                  <Circle radius={selected === index ? 11 : 9} fill={selected === index ? "#205bc0" : "#f8fbff"}
-                    stroke="#152840" strokeWidth={2} />
-                  <Text text={String(index + 1)} x={-7} y={-5.5} width={14} align="center"
-                    fontSize={11} fill={selected === index ? "#ffffff" : "#152840"} listening={false} />
+                  <Rect x={-4} y={-4} width={8} height={8} stroke="#152840" strokeWidth={3} listening={false} />
+                  <Rect x={-4} y={-4} width={8} height={8} stroke={selected === index ? "#88b5ff" : "#f8fbff"}
+                    strokeWidth={selected === index ? 2 : 1} listening={false} />
                 </Group>)}
-              </>}
+              </Group>}
             </Group>
           </Layer>
         </Stage>}
@@ -334,6 +381,7 @@ export function Placement({ selected, onSelect }: {
       <WallPreset draft={draft} />
     </details>}
     </>}
+    <FinishingLayers />
     <SaveTemplate />
     <div className="field-row export-format"><label htmlFor="export-format">Export format</label>
       <select id="export-format" value={format} onChange={(event) => setFormat(event.target.value as ExportFormat)}>

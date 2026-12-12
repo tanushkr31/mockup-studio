@@ -2,6 +2,12 @@ export interface Layout {
   schemaVersion: 1;
   backgroundId: string | null;
   artworkId: string | null;
+  layers?: {
+    mask?: string | null;
+    overlay?: string | null;
+    opacity?: number;
+    shadow?: boolean;
+  };
   /**
    * @minItems 4
    * @maxItems 4

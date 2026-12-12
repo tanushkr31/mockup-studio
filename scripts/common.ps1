@@ -8,6 +8,8 @@ function Get-StudioRoot([string] $Path) {
 }
 
 function Get-StudioPython([string] $Root) {
+    $bundled = Join-Path $StudioRepo 'portable/python.exe'
+    if (Test-Path -LiteralPath $bundled -PathType Leaf) { return $bundled }
     Join-Path $Root 'runtime/venv/Scripts/python.exe'
 }
 

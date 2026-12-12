@@ -1,5 +1,51 @@
 # Mockup Studio status
 
+## Commit verification · Current Studio delivery
+
+- Verified the pending batch, scene, finishing-layer, import and editor changes together before committing. All 12 backend tests, Ruff, frontend ESLint and TypeScript passed. The existing Starlette test-client deprecation warning remains. Next release validation remains T17.
+
+## T12 follow-up · Folder to batch
+
+- Batch Studio imports a folder for the selected template revision and prepares one named output per image. Multi-slot templates repeat each image across their slots. Uses the existing cancellable uploader and batch queue. Updated README and offline bundle.
+- TypeScript, ESLint, production build and the Edge batch workflow passed. Two folder images plus one manual output completed and survived reload. Checked narrow-width rendering and Impeccable detection. No blocker. Next release validation remains T17.
+
+## T07 follow-up · Space to pan
+
+- Updated the canvas keyboard handler, tooltip and shortcut list. Space toggles pan while the canvas has focus. Refreshed the offline bundle and ZIP.
+- TypeScript, production build and the Edge editor workflow passed, including both Space toggles and retirement of P. No blocker. Next release validation remains T17.
+
+## T07 follow-up · Finish editing poster edges
+
+- [Editor canvas](../apps/web/src/Editor.tsx) hides the single-poster outline and handles on deselection or **Done editing edges**. **Edit edges** restores them. The room preview remembers the choice across reloads in the same tab.
+- TypeScript, production build and the [Edge workflow](../apps/web/tests/studio.spec.ts) passed, including canvas pixel comparisons, keyboard controls, reload and export in both themes. Inspected the rendered preview. Impeccable reported no findings. No blocker. Next release validation remains T17.
+
+## T05 follow-up · Larger image imports
+
+- Raised the import and render source limits in [assets.py](../backend/mockup_studio/assets.py) to 48 MP and 10,000 px per edge. Refreshed the local offline bundle and verified the ZIP module hash. The upload cap remains 24 MiB.
+- Imported the owner's 27.9 MP JPEG through the API, checked stored bytes and rendered the room. The API accepted 48 MP and rejected inputs over either dimension limit. Both mockup tests and Ruff passed. No blocker. Next release validation remains T17.
+
+## T05–T06 usage · Corralejo room mockups
+
+- Rendered 42 local 4,464 × 6,250 posters using in-memory working copies and the single-slot renderer. Outputs are in `Downloads/Corralejo Room Mockups`. Reopened all 42 PNGs and verified template dimensions and pixel changes confined to the frame area. Next release validation remains T17.
+
+## T07–T08 follow-up · Drag poster and wall slots
+
+- [Canvas](../apps/web/src/Editor.tsx) supports dragging the interior of a single poster or an individual wall slot with Pan off. [Wall geometry](../apps/web/src/wallLayout.ts) maps the drop into physical coordinates. Each move commits one undoable draft change.
+- ESLint, TypeScript, production build and both packaged Edge editor and wall smoke tests passed. Tests exercised interior drags, corner drags, undo and preservation of a neighbouring slot. Updated the installed offline UI and verified the ZIP assets against the build. The running studio serves the updated bundle. No blocker for this fix. Next release validation remains T17.
+
+## 2026-12-12 · Windows offline build · T10–T19 delivery and outstanding gates
+
+- [Batch scheduler](../backend/mockup_studio/batches.py), migration 0004 and [Batch Studio](../apps/web/src/Batch.tsx) implement durable single-worker rendering, crash recovery, ordered WebSocket snapshots, CSV and manual mappings, folder import, preflight, size presets, ZIPs and manifests. Windows file locking provides single scheduler ownership for each data root. Pause and cancel take effect between items.
+- [Scene Studio](../apps/web/src/Scenes.tsx) supports offline fixtures, reference notes, variants, approval and template creation. The [optional Vulkan adapter](../backend/mockup_studio/scenes.py), [pinned catalogue](../manifests/scene-runtime.json) and [installer](../scripts/install-scene.ps1) support explicit SD 1.5 and SDXL setup. Manual foreground masks, reflection overlays and contact shadows are included in template packages.
+- Distributed a self-contained Windows x64 ZIP with CPython, locked production dependencies and prebuilt UI. The [README](../README.md) covers offline launch, batch recovery and opt-in AI. Four packaged Edge workflows passed on separate fresh local data roots. TypeScript, ESLint, Ruff and the production build passed. Backend checks included abrupt process exit after image publication, restart without rewriting the image, collision recovery, ZIP contents and portable finishing layers. Impeccable changed-file detection returned no findings.
+- [Synthetic benchmark](../benchmarks/batch.py) completed 100 and 500 renders at 640 × 360, plus a 3840 × 2160 export. In the later run, 500 outputs took 24.92 s and used 971,000 output bytes. The 4K run took 1.59 s. Concurrent packaging affected these measurements. Peak worker memory and React Profiler results remain unmeasured.
+- Release gates still open include a second independent Windows machine, real GPU inference and quality approval for T15–T17, R2 rollback validation, and reference-based approval for T19. Next validation ID is **T17** after optional runtime/model installation on the target GPUs. T20–T25 advanced generation, segmentation, tiled export, native optimization, Tauri and ComfyUI/watch remain outside this build. No R2/R3 release tag.
+
+## 2026-12-12 · T07 follow-up complete · Corner visibility
+
+- The [editor](../apps/web/src/Editor.tsx) uses hollow square handles for poster and wall corners. Names and numbers stay in Placement. [Design](../DESIGN.md) records the 8 px marker and 32 px drag target.
+- ESLint, TypeScript, production build and the Edge editor smoke test passed. Reviewed Light, Dark and compact renders. No blockers. Next suggested task is T10.
+
 ## 2026-12-12 · T07–T08 follow-up complete · Keyboard and dropdowns
 
 - [Layout Designer](../apps/web/src/Studio.tsx) routes Delete, undo, redo, export, zoom, fit and pan to the existing controls. The [canvas toolbar](../apps/web/src/Editor.tsx) lists the shortcuts. Delete clears single-poster artwork or removes the selected wall slot. Focused edit fields keep their standard keys.

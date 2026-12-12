@@ -56,6 +56,17 @@ export function LocalThumbnail({ path, label, className = "asset-thumbnail" }: {
 
 export function AssetLibrary() {
   const assets = useEditor((state) => state.assets);
+  const folder = useRef<HTMLInputElement>(null);
+  const operation = useEditor(state => state.operation);
+  const folderControls = <>
+    <button disabled={operation?.state === "running"} onClick={() => folder.current?.click()}>Import folder</button>
+    {operation?.name === "Importing folder" && operation.state === "running" &&
+      <button onClick={useEditor.getState().cancelImport}>Stop folder import</button>}
+    <input hidden type="file" multiple ref={folder} {...{ webkitdirectory: "" }} onChange={e => {
+      const files = Array.from(e.target.files ?? []); e.target.value = "";
+      if (files.length) void useEditor.getState().uploadFolder(files);
+    }} />
+  </>;
   const assignLabel = useEditor(({ draft, selectedSlot }) => {
     if (!draft?.wall) return "Use as poster";
     const slot = activeSlot(draft.wall, selectedSlot);
@@ -65,11 +76,11 @@ export function AssetLibrary() {
   const { assignArtwork, update } = useEditor.getState();
   if (!assets.length) return <EmptyState icon={<FolderOpen size={28} />}
     title="No assets yet" detail="Import a room or poster to add it to your local library.">
-    <ImportButton title="Import image" primary />
+    <ImportButton title="Import image" primary />{folderControls}
   </EmptyState>;
   return <section className="asset-library" aria-label="Imported assets">
     <div className="library-tools"><span>{assets.length} {assets.length === 1 ? "image" : "images"}</span>
-      <ImportButton title="Import image" primary /></div>
+      <ImportButton title="Import image" primary />{folderControls}</div>
     <ul>{assets.map((asset) => <li key={asset.id}>
       <LocalThumbnail path={`/assets/${asset.id}/thumbnail`} label="" />
       <div className="asset-name"><strong title={asset.name}>{asset.name}</strong>
