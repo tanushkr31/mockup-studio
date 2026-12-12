@@ -20,6 +20,7 @@ def open_database(root: Path) -> Engine:
     def configure_sqlite(connection, _record):
         connection.execute("PRAGMA foreign_keys=ON")
         connection.execute("PRAGMA busy_timeout=5000")
+        connection.create_function("studio_fold", 1, str.casefold, deterministic=True)
 
     with engine.connect() as connection:
         connection.exec_driver_sql("PRAGMA journal_mode=WAL")

@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 from sqlalchemy import text
+from sqlalchemy.engine import Connection
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
@@ -68,7 +69,7 @@ def file_path(root: Path, asset_id: str, kind: str) -> Path:
     return path
 
 
-def atomic_bytes(path: Path, data: bytes) -> None:
+def atomic_bytes(path: Path, data: bytes, *, replace: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
         name = temporary.name
@@ -77,7 +78,14 @@ def atomic_bytes(path: Path, data: bytes) -> None:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(name, path)
+        if replace:
+            os.replace(name, path)
+        else:
+            with suppress(FileExistsError):
+                if os.name == "nt":
+                    os.rename(name, path)  # Windows rename fails if the destination exists.
+                else:
+                    os.link(name, path)
     finally:
         with suppress(FileNotFoundError):
             os.unlink(name)
@@ -106,24 +114,32 @@ def import_image(request: Request, path: Path, asset_id: str, name: str, size: i
     if prior and original.is_file() and thumbnail.is_file():
         return Asset.model_validate(prior)
 
-    image, kind = load_image(path)
-    original.parent.mkdir(parents=True, exist_ok=True)
-    atomic_bytes(original, path.read_bytes())
-    width, height = image.size
-    image.thumbnail((320, 320), Image.Resampling.LANCZOS)
-    atomic_bytes(thumbnail, encoded(image, "WEBP"))
-    fields = {
-        "id": asset_id, "name": name, "width": width, "height": height,
-        "format": kind, "bytes": size,
-    }
+    asset, preview = prepare_image(path, asset_id, name, size)
     with engine.begin() as connection:
-        connection.execute(text(
-            "INSERT OR IGNORE INTO assets (id,name,width,height,format,bytes) "
-            "VALUES (:id,:name,:width,:height,:format,:bytes)"
-        ), fields)
+        store_image(root, connection, path, asset, preview)
         return Asset.model_validate(connection.execute(text(
             "SELECT * FROM assets WHERE id=:id"
         ), {"id": asset_id}).mappings().one())
+
+
+def prepare_image(path: Path, asset_id: str, name: str, size: int) -> tuple[Asset, bytes]:
+    image, kind = load_image(path)
+    width, height = image.size
+    image.thumbnail((320, 320), Image.Resampling.LANCZOS)
+    return Asset(id=asset_id, name=name, width=width, height=height, format=kind, bytes=size), encoded(image, "WEBP")
+
+
+def store_image(root: Path, connection: Connection, path: Path, asset: Asset, preview: bytes) -> None:
+    original = file_path(root, asset.id, "originals")
+    if not original.is_file():
+        atomic_bytes(original, path.read_bytes(), replace=False)
+    thumbnail = file_path(root, asset.id, "thumbnails")
+    if not thumbnail.is_file():
+        atomic_bytes(thumbnail, preview, replace=False)
+    connection.execute(text(
+        "INSERT OR IGNORE INTO assets (id,name,width,height,format,bytes) "
+        "VALUES (:id,:name,:width,:height,:format,:bytes)"
+    ), asset.model_dump(exclude={"schemaVersion"}))
 
 
 @router.post("/api/assets", response_model=Asset)

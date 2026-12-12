@@ -154,6 +154,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_api_templates_get"];
+        put?: never;
+        /** Create Template */
+        post: operations["create_template_api_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{template_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revisions */
+        get: operations["revisions_api_templates__template_id__revisions_get"];
+        put?: never;
+        /** Append Revision */
+        post: operations["append_revision_api_templates__template_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{template_id}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Template */
+        get: operations["get_template_api_templates__template_id__revisions__revision__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{template_id}/revisions/{revision}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Thumbnail */
+        get: operations["get_thumbnail_api_templates__template_id__revisions__revision__thumbnail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{template_id}/revisions/{revision}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate Template */
+        post: operations["duplicate_template_api_templates__template_id__revisions__revision__duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{template_id}/revisions/{revision}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Package */
+        get: operations["export_package_api_templates__template_id__revisions__revision__package_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Package */
+        post: operations["import_package_api_templates_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -209,6 +330,37 @@ export interface components {
             inference: "not_configured";
             /** Diagnosticsavailable */
             diagnosticsAvailable: boolean;
+        };
+        /** TemplatePage */
+        TemplatePage: {
+            /** Items */
+            items: components["schemas"]["TemplateSummary"][];
+            /** Hasmore */
+            hasMore: boolean;
+        };
+        /** TemplateSummary */
+        TemplateSummary: {
+            /** Title */
+            title: string;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Sourcenotes
+             * @default
+             */
+            sourceNotes: string;
+            /**
+             * Exportformat
+             * @default png
+             * @enum {string}
+             */
+            exportFormat: "png" | "jpeg" | "webp";
+            /** Templateid */
+            templateId: string;
+            /** Revision */
+            revision: number;
+            /** Createdat */
+            createdAt: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -520,7 +672,9 @@ export interface operations {
     save_draft_api_draft_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Mockup-Template-Revision"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -700,6 +854,430 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_templates_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_template_api_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Title */
+                    title: string;
+                    /** Tags */
+                    tags?: string[];
+                    /**
+                     * Sourcenotes
+                     * @default
+                     */
+                    sourceNotes?: string;
+                    /**
+                     * Exportformat
+                     * @default png
+                     * @enum {string}
+                     */
+                    exportFormat?: "png" | "jpeg" | "webp";
+                    /** Layout */
+                    layout: {
+                        /** @constant */
+                        schemaVersion: 1;
+                        backgroundId: string | null;
+                        artworkId: string | null;
+                        corners: {
+                            x: number;
+                            y: number;
+                        }[];
+                        /** @enum {unknown} */
+                        fit: "contain" | "cover";
+                        /** @enum {unknown} */
+                        frame: "none" | "black" | "oak" | "white";
+                        calibration: null | {
+                            widthMm: number;
+                            heightMm: number;
+                        };
+                        wall?: {
+                            widthMm: number;
+                            heightMm: number;
+                            corners: {
+                                x: number;
+                                y: number;
+                            }[];
+                            calibrated: boolean;
+                            minGapMm: number;
+                            allowOverlap: boolean;
+                            slots: {
+                                id: string;
+                                label: string;
+                                xMm: number;
+                                yMm: number;
+                                artworkWidthMm: number;
+                                artworkHeightMm: number;
+                                rotationDeg: number;
+                                /** @enum {unknown} */
+                                frame: "none" | "black" | "oak" | "white";
+                                borderMm: number;
+                                /** @enum {unknown} */
+                                fit: "contain" | "cover";
+                                artworkId: string | null;
+                                groupId: string | null;
+                            }[];
+                            obstacles: {
+                                id: string;
+                                label: string;
+                                xMm: number;
+                                yMm: number;
+                                widthMm: number;
+                                heightMm: number;
+                            }[];
+                            splitGroups: {
+                                id: string;
+                                artworkId: string | null;
+                                /** @enum {unknown} */
+                                gapPolicy: "skip-gaps" | "no-image-loss";
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"];
+                };
+            };
+        };
+    };
+    revisions_api_templates__template_id__revisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    append_revision_api_templates__template_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Title */
+                    title: string;
+                    /** Tags */
+                    tags?: string[];
+                    /**
+                     * Sourcenotes
+                     * @default
+                     */
+                    sourceNotes?: string;
+                    /**
+                     * Exportformat
+                     * @default png
+                     * @enum {string}
+                     */
+                    exportFormat?: "png" | "jpeg" | "webp";
+                    /** Layout */
+                    layout: {
+                        /** @constant */
+                        schemaVersion: 1;
+                        backgroundId: string | null;
+                        artworkId: string | null;
+                        corners: {
+                            x: number;
+                            y: number;
+                        }[];
+                        /** @enum {unknown} */
+                        fit: "contain" | "cover";
+                        /** @enum {unknown} */
+                        frame: "none" | "black" | "oak" | "white";
+                        calibration: null | {
+                            widthMm: number;
+                            heightMm: number;
+                        };
+                        wall?: {
+                            widthMm: number;
+                            heightMm: number;
+                            corners: {
+                                x: number;
+                                y: number;
+                            }[];
+                            calibrated: boolean;
+                            minGapMm: number;
+                            allowOverlap: boolean;
+                            slots: {
+                                id: string;
+                                label: string;
+                                xMm: number;
+                                yMm: number;
+                                artworkWidthMm: number;
+                                artworkHeightMm: number;
+                                rotationDeg: number;
+                                /** @enum {unknown} */
+                                frame: "none" | "black" | "oak" | "white";
+                                borderMm: number;
+                                /** @enum {unknown} */
+                                fit: "contain" | "cover";
+                                artworkId: string | null;
+                                groupId: string | null;
+                            }[];
+                            obstacles: {
+                                id: string;
+                                label: string;
+                                xMm: number;
+                                yMm: number;
+                                widthMm: number;
+                                heightMm: number;
+                            }[];
+                            splitGroups: {
+                                id: string;
+                                artworkId: string | null;
+                                /** @enum {unknown} */
+                                gapPolicy: "skip-gaps" | "no-image-loss";
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_template_api_templates__template_id__revisions__revision__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                revision: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_thumbnail_api_templates__template_id__revisions__revision__thumbnail_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                revision: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    duplicate_template_api_templates__template_id__revisions__revision__duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                revision: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_package_api_templates__template_id__revisions__revision__package_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                revision: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_package_api_templates_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"];
                 };
             };
         };

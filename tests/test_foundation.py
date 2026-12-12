@@ -1,8 +1,10 @@
+import json
+
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from mockup_studio.app import create_app
-from mockup_studio.contracts import REPO
+from mockup_studio.contracts import DEFAULT_LAYOUT, REPO
 from mockup_studio.db import open_database
 from sqlalchemy import text
 
@@ -19,6 +21,9 @@ def test_local_health_and_upgrade(tmp_path):
             "INSERT INTO assets (id, name, width, height, format, bytes) "
             "VALUES ('previous', 'example.png', 1, 1, 'PNG', 1)"
         ))
+        command.upgrade(config, "0002_draft")
+        connection.execute(text("INSERT INTO drafts (id, body) VALUES (1, :body)"),
+                           {"body": json.dumps({**DEFAULT_LAYOUT, "frame": "oak"})})
     engine.dispose()
 
     for data_root in (previous, tmp_path / "fresh"):
@@ -30,6 +35,9 @@ def test_local_health_and_upgrade(tmp_path):
             ready = client.get("/api/readiness", headers={"Authorization": "Bearer test-capability"})
             assert ready.json()["inference"] == "not_configured"
             with app.state.engine.connect() as connection:
-                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0002_draft"
+                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0003_templates"
                 if data_root == previous:
                     assert connection.execute(text("SELECT name FROM assets")).scalar() == "example.png"
+                    prior = connection.execute(text("SELECT body, template_ref FROM drafts WHERE id=1")).one()
+                    assert json.loads(prior.body)["frame"] == "oak"
+                    assert prior.template_ref is None

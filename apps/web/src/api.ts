@@ -52,5 +52,16 @@ export function body(method: string, value: unknown, signal?: AbortSignal): Requ
   return { method, signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) };
 }
 
+export async function download(response: Response, name: string) {
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
 export type Readiness = components["schemas"]["Readiness"];
 

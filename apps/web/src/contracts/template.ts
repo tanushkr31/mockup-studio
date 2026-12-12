@@ -1,10 +1,23 @@
 export interface TemplateManifest {
   schemaVersion: 1;
+  rendererMinVersion: 1;
   templateId: string;
   revision: number;
   title: string;
+  /**
+   * @maxItems 12
+   */
+  tags: string[];
+  sourceNotes: string;
+  exportFormat: "png" | "jpeg" | "webp";
   backgroundId: string;
   layout: Layout;
+  /**
+   * @minItems 1
+   * @maxItems 25
+   */
+  assets: [TemplateAsset, ...TemplateAsset[]];
+  preview: TemplatePreview;
 }
 export interface Layout {
   schemaVersion: 1;
@@ -84,4 +97,16 @@ export interface SplitGroup {
   id: string;
   artworkId: string | null;
   gapPolicy: "skip-gaps" | "no-image-loss";
+}
+export interface TemplateAsset {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  format: "PNG" | "JPEG" | "WEBP";
+  bytes: number;
+}
+export interface TemplatePreview {
+  sha256: string;
+  bytes: number;
 }

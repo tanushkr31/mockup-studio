@@ -1,5 +1,22 @@
 # Mockup Studio status
 
+## 2026-12-12 · One-command source launch
+
+- Added [run.ps1](../run.ps1) to provision a fresh source checkout and launch the studio. Updated the [README](../README.md) with the clone-and-run command.
+- On Windows 11 with PowerShell 5.1, a clean source copy and fresh data root passed dependency setup, build, UI and health checks, running-process reuse, and restart without setup. A separate Windows machine remains unverified. Next suggested task is T10.
+
+## 2026-12-12 · README refresh
+
+- Updated the [README](../README.md) with source and bundle setup, run and repair steps, development checks, and the layout and template workflows through T09.
+- Verified Developer setup from the working checkout and Lightweight setup from a newly packaged ZIP on Windows 11 with separate fresh data roots. Both builds served the UI and health endpoint and stopped cleanly. Eight pytest tests, Ruff, ESLint, the production build, and the Edge editor smoke test passed. A separate Windows machine remains unverified. Next suggested task is T10.
+
+## 2026-12-12 · R1 · T09 complete
+
+- The [template library](../apps/web/src/Templates.tsx) supports title and tag search, thumbnails, source notes, revision history, duplication, and reopening in the editor. The editor retains the revision associated with the draft across reloads.
+- [Template persistence and package validation](../backend/mockup_studio/templates.py), [migration 0003](../backend/mockup_studio/migrations/versions/0003_templates.py), and the [package schema](../schemas/template.schema.json) pin immutable revisions and their active assets. `.mockup` packages include the room, any mapped artwork, and a preview. Import assigns a new local template ID at version 1. The package limit is 128 MiB.
+- Eight pytest tests, Ruff, ESLint, the production build, and three Edge smoke tests passed on Windows. Two clean data roots produced byte-identical triptych renders after export and import. Tests covered prior revision access, concurrent revision appends, draft migration, and rejection of traversal, corrupted hashes, unsupported versions, and missing assets. Reviewed Light, Dark, and 390 px renders. Vite reports a 575 kB chunk and Starlette reports the existing test-client deprecation.
+- A separate Windows machine remains unverified. Next suggested task is T10, durable scheduler and worker lifecycle.
+
 ## 2026-12-12 · R1 · T08 complete
 
 - [Wall geometry](../backend/mockup_studio/wall.py), [renderer](../backend/mockup_studio/rendering.py), and the [layout schema](../schemas/layout.schema.json) add a measured wall plane, rotated frame bounds, clearance and obstacle checks, and back-to-front layering. Existing drafts can open without a wall. Split groups use equal-height, level panels ordered left to right and offer both physical gap policies.

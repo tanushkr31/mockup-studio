@@ -12,6 +12,7 @@ import { requestRender } from "./api";
 import type { Layout, Point } from "./contracts/layout";
 import { activeSlot, useEditor, type ExportFormat } from "./editorState";
 import { EmptyState } from "./Shell";
+import { SaveTemplate } from "./Templates";
 import { useWallInspection } from "./wallLayout";
 import { WallPlacement, WallPreset } from "./WallPlacement";
 
@@ -298,6 +299,7 @@ export function Placement({ selected, onSelect }: {
       <WallPreset draft={draft} />
     </details>}
     </>}
+    <SaveTemplate />
     <div className="field-row export-format"><label htmlFor="export-format">Export format</label>
       <select id="export-format" value={format} onChange={(event) => setFormat(event.target.value as ExportFormat)}>
         <option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option>

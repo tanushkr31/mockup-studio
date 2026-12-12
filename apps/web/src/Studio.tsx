@@ -8,6 +8,7 @@ import { AssetLibrary } from "./Assets";
 import { EditorCanvas, Placement, Sources } from "./Editor";
 import { useEditor } from "./editorState";
 import { Divider, EmptyState } from "./Shell";
+import { TemplateLibrary } from "./Templates";
 import { useAppearance, type Appearance } from "./theme";
 import { useWallInspection } from "./wallLayout";
 import "./studio.css";
@@ -106,8 +107,7 @@ export function Studio() {
         {editorError && <div className="notice" role="alert">{editorError}</div>}
         {page === "editor" && <EditorCanvas selected={selected} onSelect={selectCorner} />}
         {page === "assets" && <AssetLibrary />}
-        {page === "templates" && <EmptyState icon={<Layers size={28} />}
-          title="No templates yet" detail="Reusable templates are planned for the next release." />}
+        {page === "templates" && <TemplateLibrary />}
         {page === "batch" && <EmptyState icon={<Blocks size={28} />}
           title="No batch jobs" detail="You can export a single mockup from the Layout Designer.">
           <a className="button" href="#editor">Open Layout Designer</a>

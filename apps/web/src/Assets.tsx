@@ -1,7 +1,6 @@
 import { FolderOpen, Image as ImageIcon, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { request } from "./api";
-import type { Asset } from "./contracts/asset";
 import { activeSlot, useEditor } from "./editorState";
 import { EmptyState } from "./Shell";
 
@@ -24,7 +23,9 @@ export function ImportButton({ title, source, primary = false }: {
   </>;
 }
 
-function Thumbnail({ asset }: { asset: Asset }) {
+export function LocalThumbnail({ path, label, className = "asset-thumbnail" }: {
+  path: string; label: string; className?: string;
+}) {
   const element = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState<string>();
   useEffect(() => {
@@ -33,7 +34,7 @@ function Thumbnail({ asset }: { asset: Asset }) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
-      void request("/assets/" + asset.id + "/thumbnail", { signal: controller.signal })
+      void request(path, { signal: controller.signal })
         .then((response) => response.blob())
         .then((blob) => {
           if (controller.signal.aborted) return;
@@ -47,9 +48,9 @@ function Thumbnail({ asset }: { asset: Asset }) {
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [asset.id]);
-  return <div className="asset-thumbnail" ref={element}>
-    {url ? <img src={url} alt="" /> : <ImageIcon size={24} aria-hidden="true" />}
+  }, [path]);
+  return <div className={className} ref={element}>
+    {url ? <img src={url} alt={label} /> : <ImageIcon size={24} aria-hidden="true" />}
   </div>;
 }
 
@@ -68,7 +69,7 @@ export function AssetLibrary() {
     <div className="library-tools"><span>{assets.length} {assets.length === 1 ? "image" : "images"}</span>
       <ImportButton title="Import image" primary /></div>
     <ul>{assets.map((asset) => <li key={asset.id}>
-      <Thumbnail asset={asset} />
+      <LocalThumbnail path={`/assets/${asset.id}/thumbnail`} label="" />
       <div className="asset-name"><strong title={asset.name}>{asset.name}</strong>
         <small>{asset.width} × {asset.height} px · {asset.format}</small></div>
       <div className="asset-actions">

@@ -1,42 +1,88 @@
 # Mockup Studio
 
-A Windows 11 x64 studio for placing original poster artwork into a room and exporting PNG, JPEG or WebP mockups.
+A local poster mockup studio for Windows 11 x64. Place original artwork into a room photo, arrange single posters or multi-frame layouts, and export PNG, JPEG or WebP. Save layouts as reusable templates and share them as `.mockup` packages.
 
-## Install and open
+## Install and run on Windows
 
-From a downloaded Windows bundle, open PowerShell in the extracted folder and run:
+Use a regular PowerShell window on Windows 11 x64. Setup installs pinned dependencies for the current user and needs internet access on the first run. Once installed, the editor runs offline using CPU rendering.
+
+### From the GitHub source checkout
+
+Install Git if needed, then run the following in the folder where you want the checkout. If you already cloned the repo, run `.\run.ps1` from its root.
 
 ```powershell
-.\scripts\setup.ps1
+git clone https://github.com/tanushkr31/mockup-studio.git
+Set-Location mockup-studio
+.\run.ps1
+```
+
+On first launch, `run.ps1` provisions uv 0.13.14, CPython 3.12.16, Node.js 24.24.0 and pnpm 11.25.0, installs the locked dependencies, builds the interface, and opens Mockup Studio in your browser. Use the same command on later runs. If PowerShell blocks local scripts, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run.ps1` for that launch.
+
+After pulling updates, run `.\scripts\repair.ps1 -Profile Developer` to stop the app, sync dependencies, and rebuild. Then run `.\run.ps1` again.
+
+### From a prebuilt Windows bundle
+
+If you have a prebuilt Windows ZIP, extract it and open PowerShell in the extracted `MockupStudio` folder. The Lightweight profile uses the bundled interface and provisions the Python runtime and dependencies.
+
+```powershell
+.\scripts\setup.ps1 -Profile Lightweight
 .\scripts\start.ps1
 ```
 
-From the source checkout, use `.\scripts\setup.ps1 -Profile Developer` for the first build. Setup provisions the pinned user-level tools and dependencies. The Lightweight profile uses the prebuilt interface and does not install Node. Once set up, the editor and sample run offline. The default data location is `%LOCALAPPDATA%\MockupStudio\data`. Pass the same `-DataRoot` to setup, start, stop, doctor and repair to use a different location.
+The launcher opens your browser at `http://127.0.0.1:8765` with a session token. For an installed bundle, use `start.ps1` on later runs. From either install, use `.\scripts\stop.ps1` to shut down the service.
 
-Use `.\scripts\stop.ps1` to stop and `.\scripts\doctor.ps1 -Json` to inspect readiness, Windows hardware, and the log path. Repair reruns setup for the selected profile. If the default port is occupied, start with `-Port 8766`. No administrator privileges are required for normal setup. Windows may require its standard VC++ x64 runtime for OpenCV. Doctor reports the installed version and checks that the renderer imports.
+## Data and troubleshooting
+
+- The default data folder is `%LOCALAPPDATA%\MockupStudio\data`. For a different location, pass the same `-DataRoot` to `run.ps1` and any scripts you call directly.
+- If port 8765 is busy, run `.\run.ps1 -Port 8766` from source or `.\scripts\start.ps1 -Port 8766` from the bundle.
+- Run `.\scripts\doctor.ps1 -Json` to check the Python runtime, renderer imports, Visual C++ x64 runtime, web build and log path. If the app fails to start, check `logs\studio-error.log` under your data folder.
+- To repair the installation, run `.\scripts\repair.ps1 -Profile Developer` from source or `.\scripts\repair.ps1 -Profile Lightweight` from the bundle. Repair stops the local service and reruns setup. Start the app again when setup finishes.
 
 ## Make a mockup
 
-1. Import a room and a poster, or choose **Try a sample** in the empty editor.
-2. Drag the four numbered corner handles. The **Corner positions** fields offer the same edits from the keyboard. Add measured outer slot dimensions in **Slot calibration** when available.
-3. Choose fit and frame. The editor saves changes locally. Choose an export format and use the header’s **Export** button.
-4. Open **Assets** to reuse an imported room or poster. Use **Appearance** to follow Windows or select Light or Dark.
+1. Import a room photo and a poster, or choose **Try a sample** in the empty editor.
+2. Drag the four numbered corners or edit their coordinates under **Corner positions**. For a measured layout, use the **Placement** panel to calibrate the wall and choose a preset such as a triptych.
+3. Choose a fit and frame, select PNG, JPEG or WebP, and click **Export**. The editor saves the draft locally.
+4. Use **Save template** to keep the layout. Open **Templates** to reopen a saved revision or import and export a `.mockup` package. Use **Assets** to reuse imported images.
 
-Templates and batch jobs are scheduled for the next release. Optional scene generation is a later release.
+Batch rendering and AI scene generation are planned features.
 
 ## Development checks
 
-Use the Python, Node and pnpm provisioned by Developer setup. Run these checks from the project root.
+Run these commands from the source checkout after Developer setup. Set `$dataRoot` to match the location you used for setup. The tools are installed under that folder.
 
 ```powershell
-uv sync --locked
-uv run pytest -q
-uv run ruff check backend tests
-pnpm --dir apps/web install --frozen-lockfile
-pnpm --dir apps/web lint
-pnpm --dir apps/web build
+$dataRoot = Join-Path $env:LOCALAPPDATA 'MockupStudio\data'
+$python = Join-Path $dataRoot 'runtime\venv\Scripts\python.exe'
+$node = Join-Path $dataRoot 'runtime\tools\node\node-v24.24.0-win-x64'
+$pnpm = Join-Path $dataRoot 'runtime\tools\pnpm\node_modules\.bin\pnpm.cmd'
+$env:PATH = "$node;$env:PATH"
+
+& $python -m pytest -q
+& $python -m ruff check backend tests
+& $pnpm --dir apps/web lint
+& $pnpm --dir apps/web build
 ```
 
-To refresh generated contracts after editing the API or JSON Schemas, set `$env:PYTHONPATH = "$PWD/backend"` and run `uv run python -m mockup_studio.export_contracts`, then `pnpm --dir apps/web contracts`.
+To regenerate TypeScript contracts after changing the API or schemas, run the following in the same PowerShell session.
 
-The interactive smoke test uses installed Microsoft Edge and a disposable **test** data root. Run the setup once for a fresh test folder, start the test service with `-NoBrowser -PassThru`, assign the returned `Url` to `$env:MOCKUP_SMOKE_URL`, then run `pnpm --dir apps/web exec playwright test`. Stop the service with the same test data root when done.
+```powershell
+$env:PYTHONPATH = Join-Path $PWD 'backend'
+& $python -m mockup_studio.export_contracts
+& $pnpm --dir apps/web contracts
+```
+
+The browser smoke tests use Microsoft Edge. Run each spec on a fresh data root because the tests exercise the saved draft. This example runs the editor smoke test on a separate port.
+
+```powershell
+$testRoot = Join-Path $env:TEMP ('MockupStudio-smoke-' + [Guid]::NewGuid().ToString('N'))
+.\scripts\setup.ps1 -DataRoot $testRoot
+try {
+    $launch = .\scripts\start.ps1 -DataRoot $testRoot -Port 8766 -NoBrowser -PassThru
+    $env:MOCKUP_SMOKE_URL = $launch.Url
+    & $pnpm --dir apps/web exec playwright test tests/studio.spec.ts
+} finally {
+    Remove-Item Env:MOCKUP_SMOKE_URL -ErrorAction SilentlyContinue
+    .\scripts\stop.ps1 -DataRoot $testRoot
+}
+```

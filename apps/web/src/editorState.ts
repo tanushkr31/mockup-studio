@@ -1,17 +1,25 @@
 import { create } from "zustand";
-import { body, json, requestRender } from "./api";
+import { body, download, json, request, requestRender } from "./api";
 import type { Asset } from "./contracts/asset";
 import type { Layout, PhysicalWall, Point } from "./contracts/layout";
+import type { components } from "./contracts/api";
+import type { TemplateManifest } from "./contracts/template";
 
 export type ExportFormat = "png" | "jpeg" | "webp";
 type Source = "backgroundId" | "artworkId";
 type Operation = { name: string; state: "running" | "succeeded" | "failed"; detail?: string };
+export type TemplateSummary = components["schemas"]["TemplateSummary"];
+export type TemplateMetadata = Pick<TemplateManifest, "title" | "tags" | "sourceNotes">;
+type TemplateOrigin = Omit<TemplateSummary, "createdAt">;
+type EditSnapshot = { draft: Layout; templateOrigin: TemplateOrigin | null; format: ExportFormat };
+const templateHeader = "X-Mockup-Template-Revision";
 
 type EditorState = {
   draft: Layout | null;
   assets: Asset[];
-  past: Layout[];
-  future: Layout[];
+  past: EditSnapshot[];
+  future: EditSnapshot[];
+  templateOrigin: TemplateOrigin | null;
   operation: Operation | null;
   error: string;
   saveStatus: "idle" | "saving" | "saved" | "failed";
@@ -21,6 +29,7 @@ type EditorState = {
   assignArtwork: (artworkId: string | null) => void;
   setFormat: (format: ExportFormat) => void;
   load: () => Promise<void>;
+  refreshAssets: () => Promise<void>;
   update: (patch: Partial<Layout>) => void;
   undo: () => void;
   redo: () => void;
@@ -28,6 +37,8 @@ type EditorState = {
   sample: () => Promise<void>;
   cancelImport: () => void;
   save: () => void;
+  openTemplate: (template: TemplateSummary) => Promise<boolean>;
+  saveTemplate: (metadata: TemplateMetadata, newRevision: boolean) => Promise<TemplateSummary | undefined>;
   export: () => Promise<void>;
 };
 
@@ -52,11 +63,15 @@ export function activeSlot(wall: PhysicalWall, id: string | null) {
 export const useEditor = create<EditorState>((set, get) => {
   function persist(draft: Layout) {
     const revision = ++saveRevision;
+    const origin = get().templateOrigin;
     set({ saveStatus: "saving" });
     queuedSave = queuedSave.then(async () => {
       if (revision !== saveRevision) return;
       try {
-        await json("/draft", body("PUT", draft));
+        const options = body("PUT", draft);
+        const headers = new Headers(options.headers);
+        if (origin) headers.set(templateHeader, `${origin.templateId}:${origin.revision}`);
+        await request("/draft", { ...options, headers });
         if (revision === saveRevision) set({ saveStatus: "saved" });
       } catch {
         if (revision === saveRevision) set({ saveStatus: "failed" });
@@ -68,11 +83,12 @@ export const useEditor = create<EditorState>((set, get) => {
     set({ assets: [...merged.values()] });
   }
   async function operation(name: string, action: () => Promise<void>) {
-    if (get().operation?.state === "running") return;
+    if (get().operation?.state === "running") return false;
     set({ error: "", operation: { name, state: "running" } });
     try {
       await action();
       set({ operation: { name, state: "succeeded" } });
+      return true;
     } catch (value) {
       const detail = value instanceof Error ? value.message : String(value);
       if (value instanceof DOMException && value.name === "AbortError") {
@@ -80,10 +96,20 @@ export const useEditor = create<EditorState>((set, get) => {
       } else {
         set({ error: detail, operation: { name, state: "failed", detail } });
       }
+      return false;
     }
+  }
+  function record(draft: Layout, templateOrigin = get().templateOrigin, format = get().format) {
+    const state = get();
+    const past = state.draft ? [...state.past.slice(-49), {
+      draft: state.draft, templateOrigin: state.templateOrigin, format: state.format,
+    }] : [];
+    set({ draft, templateOrigin, format, past, future: [], error: "" });
+    persist(draft);
   }
   return {
     draft: null, assets: [], past: [], future: [], operation: null, error: "", saveStatus: "idle",
+    templateOrigin: null,
     format: "png",
     selectedSlot: null,
     selectSlot: (selectedSlot) => set({ selectedSlot }),
@@ -104,14 +130,19 @@ export const useEditor = create<EditorState>((set, get) => {
     async load() {
       if (get().draft) return;
       try {
-        const [draft, assets] = await Promise.all([json<Layout>("/draft"), json<Asset[]>("/assets")]);
-        set({ draft, assets, error: "", saveStatus: "saved" });
+        const [response, assets] = await Promise.all([request("/draft"), json<Asset[]>("/assets")]);
+        const draft = await response.json() as Layout;
+        const ref = response.headers.get(templateHeader)?.match(/^([a-f0-9]{32}):([1-9][0-9]{0,9})$/);
+        const templateOrigin = ref ? await json<TemplateManifest>(`/templates/${ref[1]}/revisions/${ref[2]}`).catch(() => null) : null;
+        rememberAssets(assets);
+        if (!get().draft) set({ draft, templateOrigin, format: templateOrigin?.exportFormat ?? "png", error: "", saveStatus: "saved" });
       } catch (value) {
         set({ error: value instanceof Error ? value.message : String(value) });
       }
     },
+    async refreshAssets() { rememberAssets(await json<Asset[]>("/assets")); },
     update(patch) {
-      const { draft, past } = get();
+      const { draft } = get();
       if (!draft) return;
       const next = { ...draft, ...patch };
       if (next.wall && draft.backgroundId !== next.backgroundId) {
@@ -122,22 +153,21 @@ export const useEditor = create<EditorState>((set, get) => {
         return;
       }
       if (JSON.stringify(draft) === JSON.stringify(next)) return;
-      set({ draft: next, past: [...past.slice(-49), draft], future: [], error: "" });
-      persist(next);
+      record(next);
     },
     undo() {
-      const { draft, past, future } = get();
+      const { draft, past, future, templateOrigin, format } = get();
       if (!draft || !past.length) return;
       const previous = past[past.length - 1];
-      set({ draft: previous, past: past.slice(0, -1), future: [draft, ...future], error: "" });
-      persist(previous);
+      set({ ...previous, past: past.slice(0, -1), future: [{ draft, templateOrigin, format }, ...future], error: "" });
+      persist(previous.draft);
     },
     redo() {
-      const { draft, past, future } = get();
+      const { draft, past, future, templateOrigin, format } = get();
       if (!draft || !future.length) return;
       const [next, ...rest] = future;
-      set({ draft: next, past: [...past, draft], future: rest, error: "" });
-      persist(next);
+      set({ ...next, past: [...past, { draft, templateOrigin, format }], future: rest, error: "" });
+      persist(next.draft);
     },
     async upload(file, source) {
       await operation("Importing image", async () => {
@@ -170,19 +200,34 @@ export const useEditor = create<EditorState>((set, get) => {
       });
     },
     save() { const draft = get().draft; if (draft) persist(draft); },
+    async openTemplate(template) {
+      return operation("Opening template", async () => {
+        const path = `/templates/${template.templateId}/revisions/${template.revision}`;
+        const [manifest, assets] = await Promise.all([json<TemplateManifest>(path), json<Asset[]>("/assets")]);
+        rememberAssets(assets);
+        record(manifest.layout, template, manifest.exportFormat);
+        set({ selectedSlot: null });
+      });
+    },
+    async saveTemplate(metadata, newRevision) {
+      const { draft, format, templateOrigin } = get();
+      if (!draft?.backgroundId || (newRevision && !templateOrigin)) return;
+      let saved: TemplateSummary | undefined;
+      await operation("Saving template", async () => {
+        const path = newRevision ? `/templates/${templateOrigin!.templateId}/revisions` : "/templates";
+        saved = await json<TemplateSummary>(path, body("POST", { ...metadata, layout: draft, exportFormat: format }));
+        set({ templateOrigin: saved });
+        const current = get().draft;
+        if (current) persist(current);
+      });
+      return saved;
+    },
     async export() {
       const { draft, format } = get();
       if (!draft?.backgroundId || (!draft.artworkId && !draft.wall)) return;
       await operation("Exporting mockup", async () => {
         const response = await requestRender("format=" + format, draft);
-        const url = URL.createObjectURL(await response.blob());
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "mockup." + (format === "jpeg" ? "jpg" : format);
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+        await download(response, "mockup." + (format === "jpeg" ? "jpg" : format));
       });
     },
   };

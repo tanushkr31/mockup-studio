@@ -15,6 +15,7 @@ from .assets import router as assets_router
 from .contracts import REPO, Health, Readiness
 from .db import migrate, open_database
 from .rendering import router as render_router
+from .templates import router as template_router
 
 
 def error(status: int, code: str, message: str) -> JSONResponse:
@@ -113,6 +114,7 @@ def create_app(
     ui = REPO / "apps/web/dist"
     app.include_router(assets_router)
     app.include_router(render_router)
+    app.include_router(template_router)
 
     @app.post("/api/shutdown", include_in_schema=False)
     async def shutdown(request: Request):

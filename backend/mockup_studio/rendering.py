@@ -1,11 +1,12 @@
 import json
 import math
+import re
 from threading import BoundedSemaphore, Lock
-from typing import Literal
+from typing import Annotated, Literal
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from PIL import Image, ImageOps
 from sqlalchemy import text
 
@@ -167,12 +168,12 @@ def render_wall(request: Request, background: Image.Image, wall: dict, preview: 
         composite_surface(background, wall_surface(art, slot, dest, crops.get(slot["id"])), dest)
 
 
-def render(request: Request, layout: dict, preview: bool) -> Image.Image:
+def render(request: Request, layout: dict, preview: bool, preview_size: int = 1440) -> Image.Image:
     if not layout["backgroundId"]:
         raise HTTPException(422, "Choose a room background first.")
     background = load_source(request, layout["backgroundId"])
     if preview:
-        background.thumbnail((1440, 1440), Image.Resampling.LANCZOS)
+        background.thumbnail((preview_size, preview_size), Image.Resampling.LANCZOS)
     if wall := layout.get("wall"):
         render_wall(request, background, wall, preview)
     elif layout["artworkId"]:
@@ -181,6 +182,8 @@ def render(request: Request, layout: dict, preview: bool) -> Image.Image:
 
 
 LAYOUT_BODY = {"requestBody": {"required": True, "content": {"application/json": {"schema": LAYOUT_SCHEMA}}}}
+TEMPLATE_HEADER = "X-Mockup-Template-Revision"
+TEMPLATE_REF = re.compile(r"([a-f0-9]{32}):([1-9][0-9]{0,9})")
 
 
 @router.post("/api/layout/check", openapi_extra=LAYOUT_BODY, response_model=WallInspection)
@@ -192,20 +195,31 @@ def check_layout(layout: dict) -> dict:
 
 
 @router.get("/api/draft")
-def load_draft(request: Request) -> dict:
+def load_draft(request: Request, response: Response) -> dict:
     with request.app.state.engine.connect() as connection:
-        draft = connection.execute(text("SELECT body FROM drafts WHERE id=1")).scalar_one_or_none()
-    return json.loads(draft) if draft else DEFAULT_LAYOUT
+        draft = connection.execute(text("SELECT body, template_ref FROM drafts WHERE id=1")).mappings().first()
+    if draft is None:
+        return DEFAULT_LAYOUT
+    if draft["template_ref"]:
+        response.headers[TEMPLATE_HEADER] = draft["template_ref"]
+    return json.loads(draft["body"])
 
 
 @router.put("/api/draft", openapi_extra=LAYOUT_BODY)
-def save_draft(request: Request, layout: dict) -> dict:
+def save_draft(request: Request, layout: dict,
+               template_ref: Annotated[str | None, Header(alias=TEMPLATE_HEADER, max_length=43)] = None) -> dict:
     validated_layout(layout)
     with request.app.state.engine.begin() as connection:
+        if template_ref is not None:
+            match = TEMPLATE_REF.fullmatch(template_ref)
+            if match is None or connection.execute(text(
+                "SELECT 1 FROM template_revisions WHERE template_id=:id AND revision=:rev"
+            ), {"id": match[1], "rev": int(match[2])}).scalar() is None:
+                raise HTTPException(422, "The draft's template revision could not be found.")
         connection.execute(text(
-            "INSERT INTO drafts (id,body) VALUES (1,:body) "
-            "ON CONFLICT(id) DO UPDATE SET body=excluded.body"
-        ), {"body": json.dumps(layout, separators=(",", ":"))})
+            "INSERT INTO drafts (id, body, template_ref) VALUES (1, :body, :ref) "
+            "ON CONFLICT(id) DO UPDATE SET body=excluded.body, template_ref=excluded.template_ref"
+        ), {"body": json.dumps(layout, separators=(",", ":")), "ref": template_ref})
     return layout
 
 
