@@ -146,19 +146,22 @@ p { max-width: 68ch; }
 .tool-group { display: flex; align-items: center; gap: 4px; }
 .tool-group .icon-button { width: 34px; height: 33px; min-height: 33px; }
 .tool-group [aria-pressed=true] { color: var(--blue); background: var(--selection); }
-.canvas-shortcuts { position: relative; margin-left: 4px; }
+.history-tools { position: relative; }
+.canvas-shortcuts { margin-left: 4px; }
 .canvas-shortcuts summary {
   cursor: pointer; border: 1px solid var(--control); border-radius: 6px;
   background: var(--panel); padding: 6px 8px; font-weight: 600;
 }
 .canvas-shortcuts summary:hover, .canvas-shortcuts[open] summary { background: var(--selection); }
-.canvas-shortcuts dl {
-  position: absolute; z-index: 2; inset-block-start: calc(100% + 4px); inset-inline-start: -76px;
+.shortcut-list {
+  position: absolute; z-index: 2; inset-block-start: calc(100% + 4px); inset-inline-start: 0;
   width: min(310px, calc(100vw - 32px)); margin: 0; padding: 8px 12px;
   border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
   box-shadow: 0 4px 12px #0002;
 }
+.shortcut-list dl { margin: 0; }
 .canvas-shortcuts dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding-block: 4px; }
+.shortcut-context { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; color: var(--muted); font-size: 12px; }
 .canvas-shortcuts dd { margin: 0; font-size: 12px; }
 .canvas-shortcuts kbd {
   font: inherit; color: var(--muted); padding: 1px 4px;

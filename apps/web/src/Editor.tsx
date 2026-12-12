@@ -124,7 +124,7 @@ export function EditorCanvas({ selected, onSelect }: {
   }
   return <>
     <div className="canvas-toolbar" aria-label="Canvas tools">
-      <div className="tool-group">
+      <div className="tool-group history-tools">
         <button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)"
           aria-keyshortcuts="Control+Z Meta+Z" disabled={!canUndo} onClick={undo}><Undo2 size={17} /></button>
         <button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)"
@@ -132,15 +132,20 @@ export function EditorCanvas({ selected, onSelect }: {
           disabled={!canRedo} onClick={redo}><Redo2 size={17} /></button>
         <details className="canvas-shortcuts">
           <summary>Shortcuts</summary>
-          <dl>
-            <div><dt>{wall ? "Remove selected slot" : "Clear poster"}</dt><dd><kbd>Delete</kbd></dd></div>
-            <div><dt>Undo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd></dd></div>
-            <div><dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
-            <div><dt>Zoom in / out</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd></div>
-            <div><dt>Fit to canvas</dt><dd><kbd>0</kbd></dd></div>
-            <div><dt>Toggle pan</dt><dd><kbd>P</kbd></dd></div>
-            <div><dt>Export mockup</dt><dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd></div>
-          </dl>
+          <div className="shortcut-list">
+            <dl>
+              <div><dt>{wall ? "Remove selected slot" : "Clear artwork"}</dt><dd><kbd>Delete</kbd></dd></div>
+              <div><dt>Undo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd></dd></div>
+              <div><dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
+              <div><dt>Export mockup</dt><dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd></div>
+            </dl>
+            <p className="shortcut-context">With the canvas or its tools focused</p>
+            <dl>
+              <div><dt>Zoom in / out</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd></div>
+              <div><dt>Fit to canvas</dt><dd><kbd>0</kbd></dd></div>
+              <div><dt>Toggle pan</dt><dd><kbd>P</kbd></dd></div>
+            </dl>
+          </div>
         </details>
       </div>
       <div className="tool-group">

@@ -59,14 +59,32 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   await page.getByRole("button", { name: "Reset placement" }).press("Enter");
   await expect(topLeft).toHaveValue("40.7");
   const clear = page.getByRole("button", { name: "Clear artwork" });
-  await clear.press("Enter");
+  await topLeft.press("Delete");
+  await expect(clear).toBeEnabled();
+  await clear.press("Delete");
   await expect(clear).toBeFocused();
   await expect(clear).toBeDisabled();
   await expect(page.getByRole("button", { name: "Export PNG" })).toBeDisabled();
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.keyboard.press("Control+z");
   await expect(page.getByRole("button", { name: "Export PNG" })).toBeEnabled();
   const canvas = page.locator(".canvas-panel canvas").first();
   await expect(canvas).toBeVisible();
+  const shortcuts = page.getByText("Shortcuts", { exact: true });
+  await shortcuts.press("Enter");
+  await expect(page.getByText("With the canvas or its tools focused")).toBeVisible();
+  await page.screenshot({ path: resolve(folder, "editor-shortcuts-light.png") });
+  await shortcuts.press("Enter");
+  const stage = page.locator(".canvas-stage");
+  await stage.press("Shift+Equal");
+  await expect(page.getByText("125%", { exact: true })).toBeVisible();
+  await stage.press("Minus");
+  await expect(page.getByText("100%", { exact: true })).toBeVisible();
+  await stage.press("Equal");
+  await stage.press("Digit0");
+  await expect(page.getByText("100%", { exact: true })).toBeVisible();
+  await stage.press("p");
+  await expect(page.getByRole("button", { name: "Pan canvas" })).toHaveAttribute("aria-pressed", "true");
+  await stage.press("p");
   const box = (await canvas.boundingBox())!;
   const imageWidth = Math.min(box.width - 32, (box.height - 32) * 1.5);
   const imageHeight = imageWidth / 1.5;
@@ -85,7 +103,7 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   await expect(topLeft).toHaveValue("42");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(topLeft).toHaveValue("40.7");
-  await page.getByRole("button", { name: "Redo" }).click();
+  await page.keyboard.press("Control+Shift+z");
   await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
   await page.reload();
   await expect(topLeft).toHaveValue("42");
@@ -94,7 +112,7 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
 
   async function exportHash() {
     const pending = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export PNG" }).click();
+    await stage.press("Control+Enter");
     const download = await pending;
     return createHash("sha256").update(await readFile(await download.path())).digest("hex");
   }

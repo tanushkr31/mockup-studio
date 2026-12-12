@@ -78,6 +78,10 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   await appearance.selectOption("dark");
   expect(await exportBytes()).toEqual(light);
   await page.screenshot({ path: resolve(folder, "triptych-dark.png") });
+  await page.getByRole("combobox", { name: "Group artwork" }).press("Space");
+  await expect(page.locator("select:open")).toHaveCount(1);
+  await page.screenshot({ path: resolve(folder, "dropdown-dark.png") });
+  await page.keyboard.press("Escape");
   await page.getByText("Slot position, size and frame", { exact: true }).press("Enter");
   await number("Rotation (°)", "15");
   await expect(page.getByText(/needs level, equal-height apertures/)).toBeVisible();
@@ -148,9 +152,13 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   await page.getByRole("button", { name: "Undo" }).click();
 
   const remove = page.getByRole("button", { name: "Remove slot", exact: true });
-  await remove.press("Enter");
+  const slotPicker = page.getByRole("combobox", { name: "Slot", exact: true });
+  await slotPicker.press("Delete");
+  expect((await savedWall()).slots).toHaveLength(3);
+  await expect(page.locator(".canvas-panel canvas").first()).toBeVisible();
+  await page.locator(".canvas-stage").press("Delete");
   expect((await savedWall()).slots).toEqual(triptych.slots.slice(1));
-  await expect(page.getByRole("combobox", { name: "Slot", exact: true })).toBeFocused();
+  await expect(slotPicker).toBeFocused();
   await remove.press("Enter");
   wall = await savedWall();
   expect(wall.slots).toEqual([{ ...triptych.slots[2], groupId: null, artworkId: triptych.splitGroups[0].artworkId }]);
@@ -164,7 +172,7 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   await expect(page.getByRole("button", { name: "Export PNG" })).toBeDisabled();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(remove).toBeVisible();
-  await page.getByRole("button", { name: "Redo" }).click();
+  await page.keyboard.press("Control+y");
   await savedWall();
   await page.reload();
   await expect(page.getByText("No slots on this wall. Add a slot to place artwork.")).toBeVisible();
@@ -181,7 +189,18 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   expect(wall.slots).toHaveLength(1);
   expect(wall.slots[0].artworkId).toBeNull();
   expect(wall.corners).toEqual(empty.corners);
-  await page.getByRole("combobox", { name: "Slot artwork" }).selectOption(triptych.splitGroups[0].artworkId!);
+  const artworkPicker = page.getByRole("combobox", { name: "Slot artwork" });
+  await artworkPicker.press("Space");
+  await expect(artworkPicker).toHaveCSS("appearance", "base-select");
+  await expect(page.locator("select:open")).toHaveCount(1);
+  await page.screenshot({ path: resolve(folder, "dropdown-light-narrow.png") });
+  await page.keyboard.press("Escape");
+  await expect(artworkPicker).toBeFocused();
+  await expect(artworkPicker).toHaveValue("");
+  await artworkPicker.press("Space");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(artworkPicker).toHaveValue(triptych.splitGroups[0].artworkId!);
   await expect(page.getByRole("button", { name: "Export PNG" })).toBeEnabled();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator(".canvas-panel canvas").first()).toBeVisible();

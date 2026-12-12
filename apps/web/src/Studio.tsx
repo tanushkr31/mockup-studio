@@ -39,10 +39,12 @@ function editorShortcut(event: KeyboardEvent) {
     return;
   }
 
-  if (target instanceof Element && target.closest("select, option")) return;
+  if (target instanceof Element && target.closest("select")) return;
+  if (key === "delete" && !event.shiftKey) return "Delete";
+  // Character keys are active only while the canvas or its tools have focus.
+  if (!(target instanceof Element && target.closest(".canvas-stage, .canvas-toolbar"))) return;
   if (key === "+") return "plus";
   if (event.shiftKey) return;
-  if (key === "delete") return "Delete";
   if (key === "p") return "P";
   if (key === "=" || key === "-" || key === "0") return key;
 }

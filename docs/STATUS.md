@@ -1,5 +1,11 @@
 # Mockup Studio status
 
+## 2026-12-12 · T07–T08 follow-up complete · Keyboard and dropdowns
+
+- [Layout Designer](../apps/web/src/Studio.tsx) routes Delete, undo, redo, export, zoom, fit and pan to the existing controls. The [canvas toolbar](../apps/web/src/Editor.tsx) lists the shortcuts. Delete clears single-poster artwork or removes the selected wall slot. Focused edit fields keep their standard keys.
+- [Placement dropdowns](../apps/web/src/studio.css) use native keyboard navigation, theme colors, a checkmark for the current choice and scrollable option lists. The [artwork picker](../apps/web/src/WallPlacement.tsx) groups imported images.
+- ESLint, TypeScript, production build and both Edge smoke tests passed. Reviewed desktop Light and Dark and 390 px renders. Verified keyboard selection, Escape, focus, deletion, history and export. Other browsers and a separate Windows machine remain unverified. Next suggested task is T10.
+
 ## 2026-12-12 · T08 follow-up complete · Exit wall layout
 
 - [Placement](../apps/web/src/Editor.tsx) shows **Switch to single poster** directly below its heading in wall mode. The switch uses existing Undo history and returns keyboard focus to Placement. [Change layout](../apps/web/src/WallPlacement.tsx) still offers wall presets.
