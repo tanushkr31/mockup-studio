@@ -107,6 +107,21 @@ export function EditorCanvas({ selected, onSelect }: {
     if (editingEdges && !wall && draft?.artworkId && !panMode) setEdgeEditing(false);
   }
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    const element = stageBox.current;
+    if (!element || !image) return;
+    function scrollCanvas(event: WheelEvent) {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      // Wheel mice may report lines or pages; trackpads normally report pixels.
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element!.clientHeight : 1;
+      const dx = (event.deltaX + (event.shiftKey ? event.deltaY : 0)) * unit;
+      const dy = event.shiftKey ? 0 : event.deltaY * unit;
+      setPan(({ x, y }) => ({ x: x - dx, y: y - dy }));
+    }
+    element.addEventListener("wheel", scrollCanvas, { passive: false });
+    return () => element.removeEventListener("wheel", scrollCanvas);
+  }, [image]);
   const [dragged, setDragged] = useState<{ index: number; value: Point }>();
   useEffect(() => {
     const element = stageBox.current;
@@ -176,6 +191,8 @@ export function EditorCanvas({ selected, onSelect }: {
               <div><dt>Zoom in / out</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd></div>
               <div><dt>Fit to canvas</dt><dd><kbd>0</kbd></dd></div>
               <div><dt>Toggle pan on focused canvas</dt><dd><kbd>Space</kbd></dd></div>
+              <div><dt>Scroll canvas</dt><dd><kbd>Alt</kbd> + scroll</dd></div>
+              <div><dt>Scroll canvas horizontally</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + scroll</dd></div>
             </dl>
           </div>
         </details>

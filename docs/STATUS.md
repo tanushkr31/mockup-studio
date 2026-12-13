@@ -1,5 +1,11 @@
 # Mockup Studio status
 
+## T07 follow-up · Alt + scroll canvas navigation
+
+- `apps/web/src/Editor.tsx` supports Alt + wheel/trackpad panning inside the canvas and Alt + Shift + wheel horizontal panning, without toggling pan mode. Normal scrolling remains unchanged; line/page wheel deltas are normalized. Added both gestures to Shortcuts; existing Space/arrow keyboard alternatives and Fit reset remain.
+- Frontend TypeScript/production build, ESLint and Impeccable detector (no findings) passed. Existing bundle-size warning remains. Added `apps/web/tests/canvas-scroll.spec.ts` for modifier handling, pan/reset and unchanged zoom. Edge could not launch under Windows isolation (Crashpad pipe failure), so browser interaction and rendered verification remain unverified.
+- Source UI built; separate installed copies not refreshed. No implementation blocker; Windows browser verification remains. Next suggested ID remains T08-F1; stopped at this T07 follow-up gate.
+
 ## T05 follow-up · Default room photos
 
 - Added the four owner-supplied original PNGs and provenance notes in `fixtures/rooms`. `backend/mockup_studio/assets.py` imports them into the asset library by content hash on listing, including existing installations; packaging already includes fixtures. README documents selection and manual calibration. Embedded artwork/labels remain intact; no inferred physical scale or template changes.
