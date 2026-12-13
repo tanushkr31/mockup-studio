@@ -1,5 +1,11 @@
 # Mockup Studio status
 
+## T18 follow-up · Single-command source updater
+
+- Added root `update.ps1`: clean checkout/branch/upstream checks, fast-forward-only pull, Developer repair and relaunch; forwards DataRoot, Port, NoBrowser and PassThru. Reuses the setup lock and existing repair/start behavior. Failed pulls leave the app running; repair failures stop before launch and allow retry. README documents usage and the initial pull needed to receive the command; T18 records this limited gate.
+- Windows PowerShell integration tests in `tests/test_update_script.py`: **5 passed**, using temporary local Git remotes and stub repair/launch scripts; covers fast-forward/repeat, options/data preservation, dirty checkout, missing remote, divergent history and repair failure/retry. Git fixture tests required execution outside Windows isolation because MSYS process creation was blocked. Scoped Ruff passed. Real dependency rebuild/service restart and a second Windows machine remain unverified; no real checkout pull or app restart performed.
+- No implementation blocker. Full T18 backup/rollback, bundle updates, benchmark and release hardening remain outside this request. Next suggested ID remains T08-F1. Stopped at the requested T18 updater gate.
+
 ## T01 follow-up · Impeccable setup maintenance
 
 - Filled missing `PRODUCT.md` sections using owner-confirmed local Windows/template/batch requirements. Saved the owner's code-first preference in `.impeccable/config.json`. Compacted `DESIGN.md` from 11,865 to 5,176 bytes; full text preserved in `.impeccable/design-full.md`. Refreshed `.impeccable/design.json` narrative, theme motion and batch breakpoints. Installed `.codex/hooks.json` using Impeccable's hook command; local consent remains gitignored.

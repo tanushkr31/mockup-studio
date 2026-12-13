@@ -18,7 +18,13 @@ Set-Location mockup-studio
 
 On first launch, `run.ps1` provisions uv 0.13.14, CPython 3.12.16, Node.js 24.24.0 and pnpm 11.25.0, installs the locked dependencies, builds the interface, and opens Mockup Studio in your browser. Use the same command on later runs. If PowerShell blocks local scripts, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run.ps1` for that launch.
 
-After pulling updates, run `.\scripts\repair.ps1 -Profile Developer` to stop the app, sync dependencies, and rebuild. Then run `.\run.ps1` again.
+To update and reopen Studio, run one command from the checkout:
+
+```powershell
+.\update.ps1
+```
+
+This checks for local changes, pulls the current branch's upstream with fast-forward only, stops Studio, syncs locked dependencies, rebuilds the interface and launches it again. Internet access is required to pull updates and any missing dependencies. It stops on errors; after a repair failure, fix the reported issue and rerun the command. Your selected data folder is reused. Pass the same `-DataRoot` and `-Port` you normally use, if customized; `-NoBrowser` is also supported. Commit or move local changes before updating. This command is for Git source checkouts; ZIP installations still use replacement bundles. Existing checkouts need one initial `git pull` to receive `update.ps1`.
 
 ### From a prebuilt Windows bundle
 

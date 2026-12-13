@@ -307,6 +307,7 @@ Owner reference follow-up: [room prompt pack and scenario requirements](docs/ROO
 - Gate: one approved usable desk/wall background per tested NVIDIA machine; documented model hash, engine revision, driver, cold/warm latency, memory and settings; graceful OOM recovery; template portable to AMD laptop. If friend hardware unavailable mark blocked, not passed. Optional FLUX failure does not block SDXL release.
 
 #### T18 — release hardening, updates and user guide (S; T13–T17)
+- Owner-requested focused follow-up: root `update.ps1` combines clean-checkout/upstream validation, fast-forward pull, Developer repair and launch with existing data/port options. This gate covers the source-checkout command only; bundle updates, database backup/rollback, benchmarks and full release hardening remain separate T18 work.
 - [ ] Complete PowerShell update/repair/benchmark, preserve data and config, back up DB, rollback compatible application/runtime versions; prebuilt frontend release bundle without models/compiler. Test offline mode, clean setup, diagnostics, duplicate instance, restart, permission failure, missing optional assets, malicious archive/path inputs. Review Impeccable polish/audit/harden (as supported) once across core surfaces.
 - Gate: owner/friend fresh-install checklist, reproducible lockfiles and runtime manifests, all acceptance tests pass or blockers documented; instructions for setup, template export/import, batch resume and troubleshooting. Tag release R2 only after required hardware smoke tests.
 
