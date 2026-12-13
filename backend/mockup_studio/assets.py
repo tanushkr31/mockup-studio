@@ -24,6 +24,12 @@ MAX_EDGE = 10_000
 FORMATS = {"PNG", "JPEG", "WEBP"}
 HEX_ID = re.compile(r"[0-9a-f]{64}\Z")
 SAMPLE = ("sample-room.png", "sample-poster.png")
+DEFAULT_ROOMS = (
+    "Scandinavian Living Room Frame Mockup.png",
+    "Corralejo Travel Poster Size Comparison.png",
+    "Scandinavian Wall Frame Mockup.png",
+    "Warm Scandinavian Living Room with Corralejo Poster.png",
+)
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -171,6 +177,10 @@ async def upload(request: Request) -> Asset:
 
 @router.get("/api/assets")
 def assets(request: Request) -> list[Asset]:
+    for name in DEFAULT_ROOMS:
+        path = REPO / "fixtures" / "rooms" / name
+        data = path.read_bytes()
+        import_image(request, path, hashlib.sha256(data).hexdigest(), name, len(data))
     with request.app.state.engine.connect() as connection:
         rows = connection.execute(text("SELECT * FROM assets ORDER BY created_at DESC, name")).mappings()
         return [Asset.model_validate(row) for row in rows]

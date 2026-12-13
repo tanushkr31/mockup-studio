@@ -4,8 +4,8 @@ from copy import deepcopy
 
 from fastapi.testclient import TestClient
 from mockup_studio.app import create_app
-from mockup_studio.assets import file_path
-from mockup_studio.contracts import DEFAULT_LAYOUT
+from mockup_studio.assets import DEFAULT_ROOMS, file_path
+from mockup_studio.contracts import DEFAULT_LAYOUT, REPO
 from mockup_studio.rendering import compose
 from PIL import Image, ImageDraw
 
@@ -17,6 +17,20 @@ def png(image):
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+def test_default_rooms_are_preserved_and_not_duplicated(tmp_path):
+    for _ in range(2):
+        with TestClient(create_app(tmp_path, "smoke-token"),
+                        base_url=ORIGIN, headers=AUTH) as client:
+            rooms = client.get("/api/assets").json()
+            assert {room["name"] for room in rooms} == set(DEFAULT_ROOMS)
+            assert client.get("/api/assets").json() == rooms
+            for room in rooms:
+                source = (REPO / "fixtures" / "rooms" / room["name"]).read_bytes()
+                assert room["id"] == hashlib.sha256(source).hexdigest()
+                assert file_path(tmp_path, room["id"], "originals").read_bytes() == source
+                assert client.get(f'/api/assets/{room["id"]}/thumbnail').status_code == 200
 
 
 def test_import_draft_and_export(tmp_path, monkeypatch):
@@ -34,7 +48,7 @@ def test_import_draft_and_export(tmp_path, monkeypatch):
         background = upload(room, "room.png").json()
         poster = upload(art, "poster.png").json()
         assert upload(art, "duplicate.png").json()["id"] == poster["id"]
-        assert len(client.get("/api/assets").json()) == 2
+        assert len(client.get("/api/assets").json()) == 2 + len(DEFAULT_ROOMS)
         assert client.get(f'/api/assets/{poster["id"]}/thumbnail').headers["content-type"] == "image/webp"
 
         layout = {**DEFAULT_LAYOUT, "backgroundId": background["id"], "artworkId": poster["id"]}

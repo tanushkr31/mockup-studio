@@ -1,5 +1,11 @@
 # Mockup Studio status
 
+## T05 follow-up · Default room photos
+
+- Added the four owner-supplied original PNGs and provenance notes in `fixtures/rooms`. `backend/mockup_studio/assets.py` imports them into the asset library by content hash on listing, including existing installations; packaging already includes fixtures. README documents selection and manual calibration. Embedded artwork/labels remain intact; no inferred physical scale or template changes.
+- Source/copy SHA-256 checks passed for all four images. `tests/test_mockup.py`: **3 passed**, including repeated listing, service restart, thumbnail availability and exact original bytes. Scoped Ruff and `git diff --check` passed. Existing Starlette deprecation warning remains. No UI code changed; rendered UI was not rechecked.
+- No blocker. Restart the source service to load the change; separate installed/offline copies were not refreshed. Next suggested ID remains T17; stopped at this T05 follow-up gate.
+
 ## T12 follow-up · Folder rename utility
 
 - Added a shared [Rename files UI](../apps/web/src/Renames.tsx) in the Utilities sidebar page and Batch Studio's Artwork disclosure. Folder/prefix inputs preserve the existing script's four-digit sequence and extensions, with before/after review. The [local API](../backend/mockup_studio/renames.py) checkpoints each rename, advances in groups of 25, supports cancellation/resume/retry and restart recovery, and blocks collisions, changed sources, links, network and app/data paths. File bytes are preserved; the original PowerShell script remains available. README, the T12 plan note, generated API contracts and the [surface brief](../.impeccable/surfaces/apps-web-src-renames-tsx.md) record the scope.

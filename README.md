@@ -67,6 +67,8 @@ For a manual series in the editor, follow the steps below.
 4. Check the canvas, choose PNG, JPEG, or WebP under **Export format**, and click **Export**. Save each download with a distinct name so you can tell the results apart.
 5. Repeat steps 3–4 for each artwork or artwork set. The saved template stays available in **Templates** while you edit the draft.
 
+Four owner-supplied Scandinavian room photos are bundled in `fixtures/rooms` and appear automatically in **Assets**. Choose **Use as room** to select one. Original PNG bytes are preserved. Embedded posters and size labels remain part of each photo; frame placement requires manual calibration.
+
 AI scene generation is also planned.
 
 ## Development checks
