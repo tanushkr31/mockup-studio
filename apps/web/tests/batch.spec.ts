@@ -23,7 +23,11 @@ test("approve a fixture scene, map artwork and export a durable batch", async ({
   await page.getByRole("button", { name: "Add output" }).click();
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Add folder of images" }).click();
-  await (await chooser).setFiles(resolve(process.cwd(), "../../fixtures"));
+  const importFolder = resolve(process.cwd(), "../../runtime/batch-smoke-import");
+  await mkdir(importFolder, { recursive: true });
+  await Promise.all(["sample-poster.png", "sample-room.png"].map(file =>
+    copyFile(resolve(process.cwd(), "../../fixtures", file), resolve(importFolder, file))));
+  await (await chooser).setFiles(importFolder);
   await expect(page.getByRole("button", { name: "Review outputs", exact: true }).last()).toBeEnabled();
   await page.getByText("Add an individual output", { exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 0));

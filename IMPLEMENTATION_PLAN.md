@@ -274,6 +274,7 @@ Owner-requested separate task, recorded 2026-12-13. Complete before next-release
 - Gate: events arrive during navigation; disconnect/reconnect reconciles state; stale events ignored; progress not fabricated; ETA unknown initially and updates with samples; React Profiler verifies unrelated gallery/editor not rerendering on each tick.
 
 #### T12 — batch mapping and preflight (S; T09–T11)
+- Owner-requested density follow-up: retain the three preparation steps, expand the working area, group template/manual tools beside folder import, compact review rows and show history alongside preparation on wide desktops. Preserve batch behavior and stack at narrow widths.
 - Owner-requested Utilities follow-up: integrate the nine supplied room/frame prompts as an offline catalogue with category selection, exact-text preview and clipboard copy. Keep generation and multi-plane implementation at their separate gates.
 - Owner-requested follow-up: expose the existing prefix + four-digit sequence rename workflow in Batch Studio before import and in a standalone Utilities sidebar page; preview, preserve bytes/extensions, prevent overwrites and checkpoint cancellable/resumable operations. Keep the original standalone script.
 - [ ] Folder import, single/multi-set mapping, CSV validation, split group handling, compatible templates only, naming rules and collision policy, estimated disk/count/time and representative preview. Persist job manifest. Lazy job items and cancellation; no cross-product of unrelated art.

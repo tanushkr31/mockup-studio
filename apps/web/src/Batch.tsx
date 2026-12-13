@@ -139,7 +139,7 @@ export function BatchStudio() {
   const visibleItems = items.map((item, index) => ({ item, index })).filter(({ item }) => item.name.toLowerCase().includes(filter.toLowerCase()));
   return <div className="batch-pane">
     <p className="batch-intro muted">One template. A folder of artwork. A batch of finished mockups.</p>
-    <nav className="batch-steps" aria-label="Batch preparation">
+    <div className="batch-preparation"><nav className="batch-steps" aria-label="Batch preparation">
       {["Artwork", "Review outputs", "Export"].map((label, index) => <button key={label}
         aria-current={step === index ? "step" : undefined} disabled={busy || (index > 0 && !items.length)} onClick={() => go(index)}>
         <span className="batch-step-number">{step > index ? <Check size={16} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
@@ -150,7 +150,7 @@ export function BatchStudio() {
     <div className="batch-step-heading"><h2 ref={stepHeading} tabIndex={-1}>{["Start with your artwork", `${items.length} prepared ${items.length === 1 ? "output" : "outputs"}`, "Set up your export"][step]}</h2>
       <p className="muted">{["Choose a room template, then add the images you want to place in it.", "Check the artwork and output names before choosing your export settings.", "Choose a format and size, then check the first mockup before queuing."][step]}</p></div>
     <div hidden={step !== 0} className="batch-artwork">
-    <label>Template<select value={selected} onChange={e => { setSelected(e.target.value); setMapping({}); }}>
+    <div className="batch-source-settings"><label>Template<select value={selected} onChange={e => { setSelected(e.target.value); setMapping({}); }}>
       <option value="">{library.isPending ? "Loading saved templates…" : "Choose a saved template"}</option>{library.data?.map(t => <option key={t.templateId} value={t.templateId}>{t.title} · v{t.revision}</option>)}</select></label>
     {library.error && <p role="alert">{library.error.message}</p>}
     {revision.error && <p role="alert">{revision.error.message}</p>}
@@ -159,6 +159,14 @@ export function BatchStudio() {
       <RenameFiles />
       <p className="muted">After renaming, choose the folder below to import the new names. Already prepared outputs keep their existing names.</p>
     </details>
+    <details className="batch-manual"><summary>Add an individual output</summary><div className="batch-manual-fields">
+    {revision.data && slots.map(s => <label key={s.id}>{s.label}<select value={choices[s.id]} onChange={e => setMapping({ ...mapping, [s.id]: e.target.value })}>
+      <option value="">Choose artwork</option>{assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>)}
+    <label>Output name<input value={name} maxLength={96} onChange={e => setName(e.target.value)} /></label>
+    <div className="batch-actions"><button disabled={!template || !revision.data || !name || !slots.length || Object.values(choices).some(v => !v) || items.length >= 2000}
+      onClick={() => { reset(); setItems([...items, { name, templateId: selected, revision: template!.revision, mapping: choices }]); setName("mockup-" + String(items.length + 2).padStart(3, "0")); }}>Add output</button>
+    </div></div></details>
+    </div>
     <div className="batch-folder">
       <FolderOpen size={32} strokeWidth={1.5} aria-hidden="true" />
       <h3>Bring the whole collection</h3>
@@ -190,13 +198,6 @@ export function BatchStudio() {
         });
       }} />
     </div>
-    <details className="batch-manual"><summary>Add an individual output</summary><div className="batch-manual-fields">
-    {revision.data && slots.map(s => <label key={s.id}>{s.label}<select value={choices[s.id]} onChange={e => setMapping({ ...mapping, [s.id]: e.target.value })}>
-      <option value="">Choose artwork</option>{assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>)}
-    <label>Output name<input value={name} maxLength={96} onChange={e => setName(e.target.value)} /></label>
-    <div className="batch-actions"><button disabled={!template || !revision.data || !name || !slots.length || Object.values(choices).some(v => !v) || items.length >= 2000}
-      onClick={() => { reset(); setItems([...items, { name, templateId: selected, revision: template!.revision, mapping: choices }]); setName("mockup-" + String(items.length + 2).padStart(3, "0")); }}>Add output</button>
-    </div></div></details>
     </div>
     <div hidden={step !== 1} className="batch-review">
       <label className="batch-search">Find an output<input type="search" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search output names" /></label>
@@ -252,5 +253,5 @@ export function BatchStudio() {
       <span role="status">{operation.detail}</span>
       <button onClick={useEditor.getState().cancelImport}>Stop folder import</button>
     </div>}
-    {error && <p role="alert" className="error-text">{error}</p>}<JobList /></div>;
+    {error && <p role="alert" className="error-text">{error}</p>}</div><JobList /></div>;
 }

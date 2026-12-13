@@ -432,24 +432,27 @@ p { max-width: 68ch; }
 }
 
 
-.batch-pane { padding: 0 20px 32px; width: 100%; max-width: 1280px; margin-inline: auto; }
-.batch-intro { margin-bottom: 24px; }
+.batch-pane { padding: 0 20px 24px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.batch-intro { margin: 0; grid-column: 1 / -1; }
+.batch-preparation { min-width: 0; }
 .batch-pane [hidden] { display: none !important; }
 .batch-pane label { display: grid; gap: 6px; font-weight: 600; }
 .batch-pane select, .batch-pane input { width: 100%; min-width: 0; }
 .batch-pane p, .batch-history p, .batch-pane details { overflow-wrap: anywhere; }
-.batch-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; border-bottom: 1px solid var(--line); }
-.batch-steps button { justify-content: flex-start; padding: 12px 16px; border: 0; border-radius: 0; background: transparent; color: var(--muted); gap: 10px; }
+.batch-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.batch-steps button { justify-content: flex-start; padding: 8px 12px; border: 0; border-radius: 0; background: transparent; color: var(--muted); gap: 8px; }
 .batch-steps button[aria-current=step] { background: var(--selection); color: var(--blue); }
 .batch-step-number { flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--control); border-radius: 50%; font-size: 12px; font-variant-numeric: tabular-nums; }
 .batch-steps [aria-current=step] .batch-step-number { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
-.batch-workbench { min-width: 0; margin: 0; padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-.batch-step-heading { margin-bottom: 24px; }
+.batch-workbench { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.batch-step-heading { margin-bottom: 16px; }
 .batch-step-heading h2 { font-size: 21px; letter-spacing: -.025em; line-height: 1.3; margin-bottom: 8px; }
-.batch-artwork { max-width: 760px; margin-inline: auto; display: grid; gap: 20px; }
-.batch-folder { padding: 36px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; border: 1px dashed var(--control); border-radius: 8px; background: var(--work); }
+.batch-artwork { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+.batch-source-settings { display: grid; gap: 12px; min-width: 0; }
+.batch-artwork .batch-rename { margin: 0; padding: 12px 0; }
+.batch-folder { padding: 20px 16px; display: grid; justify-items: center; gap: 8px; text-align: center; border: 1px dashed var(--control); border-radius: 8px; background: var(--work); }
 .batch-folder > svg { color: var(--muted); }
-.batch-folder h3 { font-size: 18px; }
+.batch-folder h3 { font-size: 15px; }
 .batch-folder p { max-width: 44ch; }
 .batch-folder button { margin-top: 4px; }
 .batch-manual { border-top: 1px solid var(--line); padding-top: 16px; }
@@ -459,7 +462,7 @@ p { max-width: 68ch; }
 .batch-output-list { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; scrollbar-color: var(--control) var(--work); }
 .batch-output-list table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
 .batch-output-list th { position: sticky; top: 0; background: var(--work); font-size: 12px; color: var(--muted); font-weight: 600; z-index: 1; }
-.batch-output-list th, .batch-output-list td { padding: 12px 16px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.batch-output-list th, .batch-output-list td { padding: 8px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .batch-output-list th:first-child { width: 52%; }
 .batch-output-list th:last-child { width: 128px; }
 .batch-output-list button { white-space: nowrap; }
@@ -471,8 +474,8 @@ p { max-width: 68ch; }
 .batch-art-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
 .batch-review > p { margin-top: 16px; font-size: 12px; }
 .batch-no-results { padding: 24px; }
-.batch-export { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
-.batch-export-settings { display: grid; gap: 20px; }
+.batch-export { display: grid; grid-template-columns: minmax(200px, .65fr) minmax(0, 1.35fr); gap: 16px; align-items: start; }
+.batch-export-settings { display: grid; gap: 12px; }
 .batch-export-settings > p { font-size: 12px; }
 .batch-preview-surface { margin: 0; background: var(--work); border-radius: 6px; overflow: hidden; min-width: 0; }
 .batch-preview { display: block; width: 100%; max-height: 380px; object-fit: contain; }
@@ -484,17 +487,22 @@ p { max-width: 68ch; }
 .batch-preflight .batch-section-heading span { font-variant-numeric: tabular-nums; }
 .batch-path { font-size: 12px; }
 .batch-warning { color: var(--warning); }
-.batch-step-footer { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.batch-step-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .batch-step-footer > span { font-size: 12px; font-variant-numeric: tabular-nums; }
 .batch-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.batch-history { min-width: 0; margin-top: 32px; display: grid; gap: 16px; }
+.batch-history { min-width: 0; margin-top: 0; display: grid; gap: 12px; }
 .batch-section-heading, .batch-job-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .batch-section-heading > span { font-size: 12px; }
-.batch-history article { display: grid; gap: 10px; padding: 20px 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.batch-history article { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
 .batch-job-state { border-radius: 4px; background: var(--work); padding: 3px 8px; font-size: 12px; }
 .batch-history progress { width: 100%; height: 6px; accent-color: var(--blue); }
 .batch-feedback { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 16px; margin-top: 16px; background: var(--selection); border-radius: 6px; }
+@media (min-width: 1440px) {
+  .batch-pane { grid-template-columns: minmax(0, 1fr) 300px; }
+  .batch-pane > .batch-history { padding: 12px 0 0 16px; border-left: 1px solid var(--line); }
+}
 @media (max-width: 1000px) {
+  .batch-artwork { grid-template-columns: minmax(0, 1fr); }
   .batch-export { grid-template-columns: minmax(0, 1fr); }
   .batch-export-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .batch-export-settings > label:first-child, .batch-export-settings > p { grid-column: 1 / -1; }
@@ -507,7 +515,7 @@ p { max-width: 68ch; }
   .batch-step-number { width: 22px; height: 22px; }
   .batch-workbench { padding: 18px 14px; }
   .batch-step-heading h2 { font-size: 19px; }
-  .batch-folder { padding: 28px 16px; }
+  .batch-folder { padding: 16px; }
   .batch-output-list th, .batch-output-list td { padding: 10px 8px; }
   .batch-output-list th:first-child { width: 55%; }
   .batch-output-list th:last-child { width: 56px; }

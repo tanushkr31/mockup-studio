@@ -1,5 +1,17 @@
 # Mockup Studio status
 
+## T01 follow-up · Impeccable setup maintenance
+
+- Filled missing `PRODUCT.md` sections using owner-confirmed local Windows/template/batch requirements. Saved the owner's code-first preference in `.impeccable/config.json`. Compacted `DESIGN.md` from 11,865 to 5,176 bytes; full text preserved in `.impeccable/design-full.md`. Refreshed `.impeccable/design.json` narrative, theme motion and batch breakpoints. Installed `.codex/hooks.json` using Impeccable's hook command; local consent remains gitignored.
+- Verification: `impeccable doctor --json` reports zero findings; hook status reports enabled and Codex/.agents wired; `git diff --check` passed. Documentation/configuration only; no application tests rerun. Codex settings reload and any `/hooks` trust approval remain user-side activation steps.
+- No code blocker. Next suggested implementation ID remains T08-F1; stopped at this maintenance gate.
+
+## T12 follow-up · Compact Batch Studio
+
+- Kept the owner-selected three steps. `Batch.tsx` and `studio.css` use full available width, side-by-side source tools/folder import above 1000 px, tighter steps/insets/review rows, preview-led export and a 300 px history column at 1440 px. Narrow layouts stack in DOM order; controls retain labels and focus behavior. Direction recorded in `DESIGN.md`, the surface brief and T12 plan.
+- TypeScript/production build, ESLint, scoped Impeccable detector (no findings) and `git diff --check` passed. Existing batch Edge test passed (9.2 s): import, focus, search/removal, preview invalidation, queue/download/reload, 43-output review and mobile overflow. Stabilized its two-image import fixture after the expanded fixtures folder exposed an outdated count assumption. Inspected desktop/mobile artwork, review and export captures in both themes; browser/server required execution outside Windows isolation. Existing bundle-size warning remains.
+- No feature blocker. Source UI built; separate installed copies not refreshed. Next suggested ID remains T08-F1. Stopped at this T12 design follow-up gate.
+
 ## T12 follow-up · Utilities room prompts
 
 - Added `apps/web/src/RoomPrompts.tsx` and `room-prompts.json`, integrated in `Renames.tsx` with existing theme styles in `studio.css`. All nine owner-supplied prompts retain exact wording; category selector, selectable read-only preview, copy confirmation and clipboard failure recovery. Future corner geometry is labelled. Plan records this Utilities-only gate; no generation/geometry expansion.

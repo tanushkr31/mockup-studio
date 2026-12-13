@@ -15,9 +15,9 @@ Operate mode. T12 follow-up limited to batch preparation and its history. The ow
 
 **OWN-WORLD** — Neutral studio surfaces, native fields and blue actions; a connected step navigator shows the actual current stage.
 
-**STORY** — Choose a saved template, import a folder, inspect named outputs, check export settings and preview, then queue. Manual mapping remains in an optional disclosure. History retains real worker controls and measurements.
+**STORY** — Choose a saved template, import a folder, inspect named outputs, check export settings and preview, then queue. Manual mapping remains in an optional disclosure. History retains real worker controls and measurements; at 1440 px it sits alongside preparation in a 300 px column.
 
-**FIRST VIEWPORT** — Existing masthead and navigation; horizontal three-step navigation; a bordered working surface with template selector and spacious folder action. Review uses thumbnail rows; export pairs settings with a large room preview. Actions anchor the bottom of each step. Stack on small screens.
+**FIRST VIEWPORT** — Existing masthead and navigation; horizontal three-step navigation; a bordered working surface with template/manual controls beside a compact folder action. Review uses compact thumbnail rows; export pairs compact settings with a larger room preview. Actions anchor the bottom of each step. Stack on small screens.
 
 **FORM** — Focused steps, candidate 5; seed:a3d8895421acfb7b. Explicitly selected by owner.
 
