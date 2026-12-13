@@ -1,10 +1,54 @@
 # Mockup Studio status
 
+## T12 follow-up · Utilities room prompts
+
+- Added `apps/web/src/RoomPrompts.tsx` and `room-prompts.json`, integrated in `Renames.tsx` with existing theme styles in `studio.css`. All nine owner-supplied prompts retain exact wording; category selector, selectable read-only preview, copy confirmation and clipboard failure recovery. Future corner geometry is labelled. Plan records this Utilities-only gate; no generation/geometry expansion.
+- TypeScript/production build and ESLint passed; Impeccable detector returned no findings. Edge verified all nine texts and clipboard contents, denied-clipboard recovery and no horizontal overflow at 1440/390 px in both themes. Inspected desktop/mobile renders in `.impeccable/review/room-prompts`. Browser/preview required execution outside Windows isolation. Existing bundle-size warning remains.
+- No feature blocker. Source UI built; separate installed copies not refreshed. Next suggested ID remains T08-F1; stopped at this T12 Utilities follow-up gate.
+
+
+## T03 follow-up · Browser favicon
+
+- Added `apps/web/public/favicon.svg`, matching the existing scan-frame brand mark and neutral masthead palette, and linked it from `apps/web/index.html` using Vite's base URL. No dependencies added.
+- Frontend TypeScript/production build passed; built favicon and HTML link verified. Scoped Impeccable detector returned no findings; `git diff --check` passed. Existing bundle-size warning remains. Edge preview at 16/32 px could not launch under Windows isolation (Crashpad pipe failure); rendered/browser-tab verification remains unverified.
+- Source UI built; separate installed copies not refreshed. No implementation blocker. Next suggested ID remains T08-F1; stopped at this T03 follow-up gate.
+
+
+## T16 follow-up · Detailed reference-based Scene Studio prompts
+
+- Expanded all eight existing presets in `apps/web/src/Scenes.tsx` using the owner reference pack: category-specific furniture/materials, camera perspective, realistic lighting, clear display zones and suitable poster compositions. Shared guidance requests coherent blank-wall photographs for later deterministic artwork placement. Existing preset names and editable prompt controls remain; no layout capability added.
+- Frontend TypeScript/production build and ESLint passed. Evaluated all eight assembled prompts: 1,134–1,225 characters, within the 2,048-character API limit. `git diff --check` passed. Existing bundle-size warning remains. Copy-only change; rendered UI and actual native-model image quality were not verified. Fixture output does not demonstrate prompt fidelity.
+- No implementation blocker. Source UI built; reload Scene Studio and reselect a preset to populate its improved prompt. Separate installed/offline copies not refreshed. Next suggested ID remains T08-F1; stopped at this T16 prompt gate.
+
 ## T07 follow-up · Alt + scroll canvas navigation
 
 - `apps/web/src/Editor.tsx` supports Alt + wheel/trackpad panning inside the canvas and Alt + Shift + wheel horizontal panning, without toggling pan mode. Normal scrolling remains unchanged; line/page wheel deltas are normalized. Added both gestures to Shortcuts; existing Space/arrow keyboard alternatives and Fit reset remain.
 - Frontend TypeScript/production build, ESLint and Impeccable detector (no findings) passed. Existing bundle-size warning remains. Added `apps/web/tests/canvas-scroll.spec.ts` for modifier handling, pan/reset and unchanged zoom. Edge could not launch under Windows isolation (Crashpad pipe failure), so browser interaction and rendered verification remain unverified.
 - Source UI built; separate installed copies not refreshed. No implementation blocker; Windows browser verification remains. Next suggested ID remains T08-F1; stopped at this T07 follow-up gate.
+
+## T05-F1 · Drag-and-drop import planned for next release
+
+- Added separate **T05-F1** in `IMPLEMENTATION_PLAN.md`: dropping images opens a Room background / Poster artwork choice before import, with cancellation, multi-file role review and explicit replacement handling. Reuses existing local asset validation and preserves originals/drafts; includes keyboard file-picker parity and Windows browser acceptance checks.
+- Planning only; no runtime changes. Verification: `git diff --check` passed; application tests not run for documentation-only changes. No planning blocker.
+- Next suggested implementation ID remains **T08-F1**; T05-F1 is independently requestable and required for next-release sign-off. Stopped at the planning gate.
+
+## T08-F4 · Assisted edge detection planned for next release
+
+- Added the separate **T08-F4** task in `IMPLEMENTATION_PLAN.md`: local OpenCV frame/poster proposals, manual corner adjustment, aperture/frame distinction and explicit confirmation, with manual calibration retained. Includes bounded analysis, cancellation/retry, source fidelity and fixture-based accuracy/performance validation. Next-release scope includes this gate; T16 handoff follows it.
+- Planning only; no runtime capability implemented. Verification: `git diff --check` passed; application tests not run for documentation-only changes. No planning blocker.
+- Next suggested implementation ID remains **T08-F1**, followed by F2–F4 at separate requested gates. Stopped at the planning gate.
+
+## T08 follow-up · Next-release scenario plan
+
+- Expanded `IMPLEMENTATION_PLAN.md` with the owner-requested next-release scope, linked to `docs/ROOM_TEMPLATE_PROMPTS.md`: T08-F1 versioned multi-plane/aperture geometry, T08-F2 grid/collage editor controls, and T08-F3 template/batch/release validation, followed by the T16 prompt integration handoff. Includes two-wall corners, leaning frames, mixed-size galleries, dense collages, split/seam limitations, compatibility, source fidelity and measurable acceptance gates.
+- Documentation only; `git diff --check` passed. No runtime code changed or application tests run. Capabilities remain planned, not implemented.
+- No planning blocker. Next suggested implementation ID: T08-F1, then stop at its gate. T17 remains separate; the recorded follow-up precedes next-release sign-off.
+
+## T16 follow-up · Owner reference prompt pack and scenario review
+
+- Added `docs/ROOM_TEMPLATE_PROMPTS.md`: master prompt, nine category prompts, seven composition variants, reference provenance, generation constraints and an app coverage/acceptance matrix for the 28 supplied samples. Plan links the document. No sample files copied and no runtime/UI changes.
+- Reviewed current scene request, renderer, wall mapping and layout schema. Single-plane slots, rotation, masks and horizontal equal-height split groups exist; corner multi-plane layouts and arbitrary split mosaics are gaps. `git diff --check` passed; no application tests run for documentation-only changes. Existing capabilities were reviewed in code, not newly verified against all reference images.
+- Prompt/requirements deliverable complete. Implementing every scenario remains blocked on a separately scoped T08 geometry/editor task, followed by T16 preset integration; no new capability is claimed. Next suggested owner-reference task: T08 follow-up; overall release task remains T17. Stopped at this documentation gate.
 
 ## T05 follow-up · Default room photos
 

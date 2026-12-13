@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
+import { RoomPrompts } from "./RoomPrompts";
 import { body, json } from "./api";
 import type { components } from "./contracts/api";
 
@@ -104,5 +105,5 @@ export function RenameFiles() {
 }
 
 export function Utilities() {
-  return <div className="utilities-pane"><RenameFiles /></div>;
+  return <div className="utilities-pane"><RoomPrompts /><RenameFiles /></div>;
 }

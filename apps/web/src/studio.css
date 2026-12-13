@@ -2,6 +2,13 @@
 @import "tailwindcss/utilities.css";
 
 .utilities-pane { padding: 8px 24px 32px; max-width: 1120px; width: 100%; }
+.room-prompts { min-width: 0; padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.room-prompts h2 { font-size: 21px; margin: 0 0 8px; }
+.room-prompts p { max-width: 72ch; margin-block: 8px; }
+.prompt-category, .prompt-preview { display: grid; gap: 6px; font-weight: 600; margin-top: 16px; }
+.prompt-category select { width: 100%; max-width: 560px; min-width: 0; font-weight: 400; }
+.prompt-preview textarea { width: 100%; min-width: 0; font: inherit; font-weight: 400; line-height: 1.5; padding: 12px; resize: vertical; border: 1px solid var(--control); border-radius: 6px; color: var(--text); background: var(--panel); }
+.prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .rename-tool { min-width: 0; }
 .rename-intro { margin-bottom: 24px; }
 .rename-intro h2 { font-size: 21px; margin: 0 0 8px; }

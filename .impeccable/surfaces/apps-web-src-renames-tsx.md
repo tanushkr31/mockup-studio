@@ -21,3 +21,7 @@ Operate mode; a narrow, specified utility extending Workshop Desk. The owner cho
 **FORM** — seed: none (pinned); "new tab in side bar named utilities" and "path and prefix inputs" fix the small extension's structure. Code-led.
 
 **FINISH** — "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
+
+## Utilities room prompts follow-up
+
+Operate mode; preserve Workshop Desk and the shared Rename files workflow. Place the nine supplied room/frame prompts above Rename files: labelled native category selector, selectable read-only text and Copy prompt with live success/failure feedback. Use current theme tokens and stack naturally at 390 px. Future two-wall geometry remains explicitly labelled. Final in-thread visual review: ship; exact texts/copies and clipboard failure verified in Edge, light/dark desktop/mobile screenshots inspected. No shipping raster assets.

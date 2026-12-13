@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Mockup Studio</title>
+  <rect width="32" height="32" rx="6" fill="#22262a" />
+  <g fill="none" stroke="#f6f7f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 7H9a2 2 0 0 0-2 2v3m14-5h2a2 2 0 0 1 2 2v3M7 20v3a2 2 0 0 0 2 2h2m14-5v3a2 2 0 0 1-2 2h-2M7 16h18" />
+  </g>
+</svg>

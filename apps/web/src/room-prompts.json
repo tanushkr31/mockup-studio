@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1",
+    "title": "Scandinavian living room",
+    "prompt": "Warm Scandinavian living room with a low cream linen sofa, two muted olive cushions, light oak coffee table and pale warm-white plaster wall. Tall window and sheer linen curtain on the left; one leafy plant at the far edge. Small oak shelf at the far right, outside the display zone. Soft late-morning daylight from the left, gentle shadows, calm lived-in atmosphere. Show enough sofa to establish scale while keeping a broad blank wall above it. Front-facing balanced composition suitable for a single large portrait, a row of three independent posters or a mixed-size gallery. No decorative objects across the blank wall."
+  },
+  {
+    "id": "2",
+    "title": "Bedroom",
+    "prompt": "Quiet contemporary bedroom with an upholstered low headboard, oatmeal bedding, a loosely folded neutral throw and compact oak bedside tables. Warm off-white wall behind the bed, broad empty area above the headboard, clear of pendant lights. Side window with translucent curtains; soft morning light with subtle shadows. Restrained sage and sand accents, realistic fabric texture, neatly lived-in rather than hotel showroom styling. Camera faces the headboard wall, straight verticals; bed in the lower third, wall dominant. Suitable for two portrait posters or one landscape artwork. No mirrors or artwork in the display zone."
+  },
+  {
+    "id": "3",
+    "title": "Warm gaming setup",
+    "prompt": "Tasteful gaming workspace with walnut desk, one widescreen monitor, black ergonomic chair, compact keyboard, mouse mat and headphones on a stand. Dark charcoal PC tower to the side, restrained warm under-desk lighting and very subtle amber accent light. Matte warm-gray wall with a generous unobstructed rectangular area above the monitor. Small illuminated shelves only at the extreme edges. Evening ambience with soft neutral fill on the display wall so poster colors will remain readable. Monitor shows a simple non-branded dark gradient, no readable interface. Front-facing camera, furniture below the intended artwork zone, realistic cables and hardware."
+  },
+  {
+    "id": "4",
+    "title": "RGB gaming room",
+    "prompt": "Modern gaming room with a clean black desk, single ultrawide monitor, mesh chair and PC tower at the far right. Subtle cyan and magenta light behind the desk and near floor level; broad matte graphite wall above the monitor remains softly neutral-lit, without saturated colored spill. Minimal accessories, believable hardware and restrained reflections. Empty wall suitable for three portrait posters or a wide split panorama. Camera directly facing the wall, straight verticals, no exaggerated wide-angle lens. Separate the wall display area from the monitor, shelving and chair silhouette."
+  },
+  {
+    "id": "5",
+    "title": "Bright home office / study",
+    "prompt": "Bright home office with a natural oak desk, slim laptop, black mesh office chair, closed notebook, ceramic mug and small desk lamp. Pale plaster wall occupying most of the upper image; tall bookshelves and plants confined to the side edges. Soft daylight from a window on the left with mild leaf shadows outside the display zone. Warm neutral palette, realistic everyday study atmosphere, tidy but not sterile. Broad empty wall suitable for six mixed-size framed prints or a dense unframed poster arrangement. Straight-on architectural composition, all display-zone boundaries visible."
+  },
+  {
+    "id": "6",
+    "title": "Minimal music / media room",
+    "prompt": "Minimal listening room with a low white media console, small speakers, record player and headphones. Light gray or muted sage wall with a wide uninterrupted display zone above the console. Small television at the lower right, not blocking the intended art area. Slim black side table and one understated plant. Diffuse daylight, soft realistic shadows and clean product-photography detail. Front-facing wall view suitable for three equally sized album posters. No existing records, covers, wall art, labels or branding in the display zone."
+  },
+  {
+    "id": "7",
+    "title": "Single-frame tabletop close-up",
+    "prompt": "Close-up interior product photograph of one plain thin matte-black portrait frame resting on a solid oak desk and leaning gently against a warm-white wall. Frame contains a perfectly plain matte light-gray insert without text or artwork, all four inner aperture corners visible. Mild three-quarter perspective, camera level, realistic frame thickness and contact shadow where the frame meets desk and wall. Small ceramic pencil cup and plant placed beside the frame without overlapping its aperture. Soft window light from the left, gentle natural wall shadows, sharp frame edges. No glass glare obscuring the insert. One frame only. This is a blank physical-frame background for manual aperture calibration."
+  },
+  {
+    "id": "8",
+    "title": "Single-frame wall close-up",
+    "prompt": "Product photograph of one thin black portrait frame mounted on a pale plaster wall. Plain matte neutral insert without text, illustrations or texture; all inner corners visible, straight frame edges. Front-facing camera with slight natural perspective, realistic frame depth and subtle shadow behind the outer frame. Soft window illumination with gentle shadows beside the frame, not strong stripes across the insert. Minimal surroundings, generous breathing room, no other wall objects. One frame only. Do not add measurement labels or a watermark."
+  },
+  {
+    "id": "9",
+    "title": "Creative corner workspace — future multi-plane template",
+    "prompt": "Compact creative workspace placed in a real ninety-degree room corner, pale warm-gray walls, white L-shaped desk, closed laptop, small table lamp and headphones. Camera faces diagonally into the corner so both walls are clearly visible and the vertical corner seam is straight. Keep large blank display regions on BOTH walls above the desk, free of shelves, switches and hanging objects. Warm side light, believable perspective on each wall, consistent furniture scale. Empty walls, no posters or lettering. One coherent interior photograph. Intended for separate calibration of each wall; do not treat the two walls as one flat plane."
+  }
+]
