@@ -57,7 +57,7 @@ function editorShortcut(event: KeyboardEvent) {
 export function Studio() {
   const [page, setPage] = useState(currentPage);
   const [left, setLeft] = useState(220);
-  const [right, setRight] = useState(318);
+  const [right, setRight] = useState(332);
   const [appearance, setAppearance] = useAppearance();
   const [activity, setActivity] = useState(false);
   const [selected, selectCorner] = useState(0);
@@ -110,16 +110,16 @@ export function Studio() {
       event.preventDefault(); document.getElementById("workspace")?.focus();
     }}>Skip to workspace</a>
     <header className="masthead">
-      <a href="#editor" className="brand"><span className="brand-mark"><ScanLine size={18} /></span>Mockup Studio</a>
+      <a href="#editor" className="brand"><span className="brand-mark" aria-hidden="true"><ScanLine size={18} /></span>Mockup Studio</a>
       <div className="header-actions">
         <button className="theme-toggle" type="button" data-theme={appearance}
           aria-label={appearance === "dark" ? "Switch to light theme" : "Switch to dark theme"}
           title={appearance === "dark" ? "Switch to light theme" : "Switch to dark theme"}
           onClick={() => setAppearance(appearance === "dark" ? "light" : "dark")}>
-          <Sun className="theme-sun" size={20} aria-hidden="true" />
-          <Moon className="theme-moon" size={20} aria-hidden="true" />
+          <Sun className="theme-sun keep-motion" size={20} aria-hidden="true" />
+          <Moon className="theme-moon keep-motion" size={20} aria-hidden="true" />
         </button>
-        <button className="primary export-main" disabled={!canExport} onClick={() => void editor.export()}
+        <button className={(page === "editor" ? "primary " : "") + "export-main"} type="button" disabled={!canExport} onClick={() => void editor.export()}
           aria-keyshortcuts={page === "editor" ? "Control+Enter Meta+Enter" : undefined}
           title={page === "editor" ? "Export mockup (Ctrl+Enter)" : undefined}
           aria-label={"Export " + (format === "jpeg" ? "JPEG" : format.toUpperCase())}>
@@ -180,9 +180,9 @@ export function Studio() {
     </section>}
     <footer className="status-strip">
       <span className={readiness ? "connected" : ""} role="status">
-        <span className="status-dot" />{readiness ? "Local service ready" : connectionError ? "Service disconnected" : "Connecting"}
+        <span className="status-dot" aria-hidden="true" />{readiness ? "Local service ready" : connectionError ? "Service disconnected" : "Connecting"}
       </span>
-      <button className="status-action" aria-expanded={activity} aria-controls="activity-drawer"
+      <button className="status-action" type="button" aria-expanded={activity} aria-controls="activity-drawer"
         onClick={() => setActivity(!activity)}><Activity size={15} />
         {operation?.state === "running" ? operation.name + "…" : "Activity"}<BatchStatus /></button>
     </footer>

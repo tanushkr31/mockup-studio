@@ -80,7 +80,7 @@ export function AssetLibrary() {
   </EmptyState>;
   return <section className="asset-library" aria-label="Imported assets">
     <div className="library-tools"><span>{assets.length} {assets.length === 1 ? "image" : "images"}</span>
-      <ImportButton title="Import image" primary />{folderControls}</div>
+      <div className="asset-actions"><ImportButton title="Import image" primary />{folderControls}</div></div>
     <ul>{assets.map((asset) => <li key={asset.id}>
       <LocalThumbnail path={`/assets/${asset.id}/thumbnail`} label="" />
       <div className="asset-name"><strong title={asset.name}>{asset.name}</strong>

@@ -140,7 +140,7 @@ export function BatchStudio() {
   return <div className="batch-pane">
     <p className="batch-intro muted">One template. A folder of artwork. A batch of finished mockups.</p>
     <div className="batch-preparation"><nav className="batch-steps" aria-label="Batch preparation">
-      {["Artwork", "Review outputs", "Export"].map((label, index) => <button key={label}
+      {["Artwork", "Review outputs", "Export"].map((label, index) => <button key={label} type="button"
         aria-current={step === index ? "step" : undefined} disabled={busy || (index > 0 && !items.length)} onClick={() => go(index)}>
         <span className="batch-step-number">{step > index ? <Check size={16} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
       </button>)}
@@ -163,7 +163,7 @@ export function BatchStudio() {
     {revision.data && slots.map(s => <label key={s.id}>{s.label}<select value={choices[s.id]} onChange={e => setMapping({ ...mapping, [s.id]: e.target.value })}>
       <option value="">Choose artwork</option>{assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>)}
     <label>Output name<input value={name} maxLength={96} onChange={e => setName(e.target.value)} /></label>
-    <div className="batch-actions"><button disabled={!template || !revision.data || !name || !slots.length || Object.values(choices).some(v => !v) || items.length >= 2000}
+    <div className="batch-actions"><button type="button" disabled={!template || !revision.data || !name || !slots.length || Object.values(choices).some(v => !v) || items.length >= 2000}
       onClick={() => { reset(); setItems([...items, { name, templateId: selected, revision: template!.revision, mapping: choices }]); setName("mockup-" + String(items.length + 2).padStart(3, "0")); }}>Add output</button>
     </div></div></details>
     </div>
@@ -171,7 +171,7 @@ export function BatchStudio() {
       <FolderOpen size={32} strokeWidth={1.5} aria-hidden="true" />
       <h3>Bring the whole collection</h3>
       <p className="muted">Each image becomes a separate mockup. Output names follow your filenames.</p>
-      <button className="primary" disabled={!revision.data || !template || !slots.length || items.length >= 2000 || operation?.state === "running"}
+      <button type="button" className={!items.length ? "primary" : undefined} disabled={!revision.data || !template || !slots.length || items.length >= 2000 || operation?.state === "running"}
         onClick={() => folderInput.current?.click()}><FolderOpen size={16} aria-hidden="true" />Add folder of images</button>
       <small className="muted">Up to 2,000 outputs per batch{items.length > 0 && ` · ${items.length} prepared`}</small>
       {slots.length > 1 && <p className="muted">Each output uses one folder image across all artwork slots.</p>}
@@ -207,7 +207,7 @@ export function BatchStudio() {
             <td><div className="batch-output-art"><LocalThumbnail path={`/assets/${Object.values(item.mapping)[0]}/thumbnail`} label="" className="batch-art-thumbnail" />
               <div><strong>{item.name}</strong><small className="muted">{Object.values(item.mapping).map(id => assetById.get(id)?.name ?? "Imported artwork").join(", ")}</small></div></div></td>
             <td><span>{library.data?.find(t => t.templateId === item.templateId)?.title ?? "Saved template"}</span><small className="muted">Revision {item.revision}</small></td>
-            <td><button aria-label={"Remove " + item.name} onClick={() => {
+            <td><button type="button" aria-label={"Remove " + item.name} onClick={() => {
               reset(); setItems(items.filter((_, j) => j !== index));
               if (items.length === 1) { setFilter(""); go(0); }
               else go(1);
@@ -235,15 +235,15 @@ export function BatchStudio() {
         <p className="muted">Output folder</p><p className="batch-path">{plan.folder}</p></div>}
     </div>
     <div className="batch-step-footer"><span className="muted">{items.length ? `${items.length} ${items.length === 1 ? "output" : "outputs"} prepared` : "Add artwork to get started"}</span><div className="batch-actions">
-      {step > 0 && <button onClick={() => go(step - 1)}><ArrowLeft size={15} aria-hidden="true" />Back</button>}
-      {step < 2 && <button className="primary" disabled={!items.length} onClick={() => go(step + 1)}>{step === 0 ? "Review outputs" : "Continue to export"}<ArrowRight size={15} aria-hidden="true" /></button>}
-      {step === 2 && !plan && <button className="primary" disabled={!title.trim() || !items.length} onClick={() => void run(async () => {
+      {step > 0 && <button type="button" onClick={() => go(step - 1)}><ArrowLeft size={15} aria-hidden="true" />Back</button>}
+      {step < 2 && <button type="button" className="primary" disabled={!items.length} onClick={() => go(step + 1)}>{step === 0 ? "Review outputs" : "Continue to export"}<ArrowRight size={15} aria-hidden="true" /></button>}
+      {step === 2 && !plan && <button type="button" className="primary" disabled={!title.trim() || !items.length} onClick={() => void run(async () => {
         const summary = await json<Plan>("/jobs/preflight", body("POST", payload));
         const blob = await (await request("/jobs/preview", body("POST", payload))).blob();
         setPreview(URL.createObjectURL(blob)); setPlan(summary);
       })}>Check outputs</button>}
       {step === 2 && plan && <>
-        <button className="primary" onClick={() => void run(async () => {
+        <button type="button" className="primary" onClick={() => void run(async () => {
           await request("/jobs", body("POST", payload)); reset(); setItems([]); setId(crypto.randomUUID()); setFilter(""); go(0);
         })}>Queue batch<ArrowRight size={15} aria-hidden="true" /></button></>}
       </div></div>

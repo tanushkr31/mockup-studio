@@ -1,599 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T04:52:38.129484Z",
+  "generatedAt": "2026-12-14T01:35:00.000000Z",
   "title": "Design System: Mockup Studio",
   "extensions": {
     "colorMeta": {
-      "masthead-light": {
-        "role": "neutral",
-        "displayName": "Charcoal masthead (light)",
-        "canonical": "#22262a",
-        "tonalRamp": [
-          "oklch(15% 0.003 248.2)",
-          "oklch(26% 0.005 248.2)",
-          "oklch(37% 0.008 248.2)",
-          "oklch(49% 0.009 248.2)",
-          "oklch(60% 0.009 248.2)",
-          "oklch(72% 0.008 248.2)",
-          "oklch(84% 0.005 248.2)",
-          "oklch(95% 0.002 248.2)"
-        ]
-      },
-      "masthead-dark": {
-        "role": "neutral",
-        "displayName": "Charcoal masthead (dark)",
-        "canonical": "#171a1e",
-        "tonalRamp": [
-          "oklch(15% 0.003 255.6)",
-          "oklch(26% 0.005 255.6)",
-          "oklch(37% 0.008 255.6)",
-          "oklch(49% 0.009 255.6)",
-          "oklch(60% 0.009 255.6)",
-          "oklch(72% 0.008 255.6)",
-          "oklch(84% 0.005 255.6)",
-          "oklch(95% 0.002 255.6)"
-        ]
-      },
-      "masthead-text-light": {
-        "role": "neutral",
-        "displayName": "Masthead text (light)",
-        "canonical": "#f6f7f8",
-        "tonalRamp": [
-          "oklch(15% 0.000 247.8)",
-          "oklch(26% 0.001 247.8)",
-          "oklch(37% 0.001 247.8)",
-          "oklch(49% 0.002 247.8)",
-          "oklch(60% 0.002 247.8)",
-          "oklch(72% 0.001 247.8)",
-          "oklch(84% 0.001 247.8)",
-          "oklch(95% 0.000 247.8)"
-        ]
-      },
-      "masthead-text-dark": {
-        "role": "neutral",
-        "displayName": "Masthead text (dark)",
-        "canonical": "#f0f3f7",
-        "tonalRamp": [
-          "oklch(15% 0.002 255.5)",
-          "oklch(26% 0.003 255.5)",
-          "oklch(37% 0.005 255.5)",
-          "oklch(49% 0.006 255.5)",
-          "oklch(60% 0.006 255.5)",
-          "oklch(72% 0.005 255.5)",
-          "oklch(84% 0.003 255.5)",
-          "oklch(95% 0.001 255.5)"
-        ]
-      },
-      "masthead-line-light": {
-        "role": "neutral",
-        "displayName": "Masthead control border (light)",
-        "canonical": "#526071",
-        "tonalRamp": [
-          "oklch(15% 0.009 253.4)",
-          "oklch(26% 0.018 253.4)",
-          "oklch(37% 0.027 253.4)",
-          "oklch(49% 0.032 253.4)",
-          "oklch(60% 0.032 253.4)",
-          "oklch(72% 0.028 253.4)",
-          "oklch(84% 0.018 253.4)",
-          "oklch(95% 0.007 253.4)"
-        ]
-      },
-      "masthead-line-dark": {
-        "role": "neutral",
-        "displayName": "Masthead control border (dark)",
-        "canonical": "#505967",
-        "tonalRamp": [
-          "oklch(15% 0.007 259.2)",
-          "oklch(26% 0.014 259.2)",
-          "oklch(37% 0.021 259.2)",
-          "oklch(49% 0.026 259.2)",
-          "oklch(60% 0.026 259.2)",
-          "oklch(72% 0.022 259.2)",
-          "oklch(84% 0.014 259.2)",
-          "oklch(95% 0.006 259.2)"
-        ]
-      },
-      "panel-light": {
-        "role": "neutral",
-        "displayName": "Panel (light)",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "oklch(15% 0.000 89.9)",
-          "oklch(26% 0.000 89.9)",
-          "oklch(37% 0.000 89.9)",
-          "oklch(49% 0.000 89.9)",
-          "oklch(60% 0.000 89.9)",
-          "oklch(72% 0.000 89.9)",
-          "oklch(84% 0.000 89.9)",
-          "oklch(95% 0.000 89.9)"
-        ]
-      },
-      "panel-dark": {
-        "role": "neutral",
-        "displayName": "Panel (dark)",
-        "canonical": "#21252b",
-        "tonalRamp": [
-          "oklch(15% 0.004 258.4)",
-          "oklch(26% 0.007 258.4)",
-          "oklch(37% 0.011 258.4)",
-          "oklch(49% 0.013 258.4)",
-          "oklch(60% 0.013 258.4)",
-          "oklch(72% 0.011 258.4)",
-          "oklch(84% 0.007 258.4)",
-          "oklch(95% 0.003 258.4)"
-        ]
-      },
-      "workspace-light": {
-        "role": "neutral",
-        "displayName": "Workspace (light)",
-        "canonical": "#f6f7f8",
-        "tonalRamp": [
-          "oklch(15% 0.000 247.8)",
-          "oklch(26% 0.001 247.8)",
-          "oklch(37% 0.001 247.8)",
-          "oklch(49% 0.002 247.8)",
-          "oklch(60% 0.002 247.8)",
-          "oklch(72% 0.001 247.8)",
-          "oklch(84% 0.001 247.8)",
-          "oklch(95% 0.000 247.8)"
-        ]
-      },
-      "workspace-dark": {
-        "role": "neutral",
-        "displayName": "Workspace (dark)",
-        "canonical": "#191d22",
-        "tonalRamp": [
-          "oklch(15% 0.003 254.1)",
-          "oklch(26% 0.006 254.1)",
-          "oklch(37% 0.009 254.1)",
-          "oklch(49% 0.011 254.1)",
-          "oklch(60% 0.011 254.1)",
-          "oklch(72% 0.010 254.1)",
-          "oklch(84% 0.006 254.1)",
-          "oklch(95% 0.003 254.1)"
-        ]
-      },
-      "mat-light": {
-        "role": "neutral",
-        "displayName": "Preview mat (light)",
-        "canonical": "#e9edf2",
-        "tonalRamp": [
-          "oklch(15% 0.002 253.9)",
-          "oklch(26% 0.004 253.9)",
-          "oklch(37% 0.007 253.9)",
-          "oklch(49% 0.008 253.9)",
-          "oklch(60% 0.008 253.9)",
-          "oklch(72% 0.007 253.9)",
-          "oklch(84% 0.004 253.9)",
-          "oklch(95% 0.002 253.9)"
-        ]
-      },
-      "mat-dark": {
-        "role": "neutral",
-        "displayName": "Preview mat (dark)",
-        "canonical": "#15191e",
-        "tonalRamp": [
-          "oklch(15% 0.003 254.1)",
-          "oklch(26% 0.006 254.1)",
-          "oklch(37% 0.010 254.1)",
-          "oklch(49% 0.012 254.1)",
-          "oklch(60% 0.012 254.1)",
-          "oklch(72% 0.010 254.1)",
-          "oklch(84% 0.006 254.1)",
-          "oklch(95% 0.003 254.1)"
-        ]
-      },
-      "mat-grid-light": {
-        "role": "neutral",
-        "displayName": "Preview grid (light)",
-        "canonical": "#dbe1e9",
-        "tonalRamp": [
-          "oklch(15% 0.004 255.5)",
-          "oklch(26% 0.007 255.5)",
-          "oklch(37% 0.011 255.5)",
-          "oklch(49% 0.013 255.5)",
-          "oklch(60% 0.013 255.5)",
-          "oklch(72% 0.011 255.5)",
-          "oklch(84% 0.007 255.5)",
-          "oklch(95% 0.003 255.5)"
-        ]
-      },
-      "mat-grid-dark": {
-        "role": "neutral",
-        "displayName": "Preview grid (dark)",
-        "canonical": "#242c36",
-        "tonalRamp": [
-          "oklch(15% 0.006 254.2)",
-          "oklch(26% 0.012 254.2)",
-          "oklch(37% 0.018 254.2)",
-          "oklch(49% 0.022 254.2)",
-          "oklch(60% 0.022 254.2)",
-          "oklch(72% 0.019 254.2)",
-          "oklch(84% 0.012 254.2)",
-          "oklch(95% 0.005 254.2)"
-        ]
-      },
-      "text-main-light": {
-        "role": "neutral",
-        "displayName": "Main text (light)",
-        "canonical": "#22262a",
-        "tonalRamp": [
-          "oklch(15% 0.003 248.2)",
-          "oklch(26% 0.005 248.2)",
-          "oklch(37% 0.008 248.2)",
-          "oklch(49% 0.009 248.2)",
-          "oklch(60% 0.009 248.2)",
-          "oklch(72% 0.008 248.2)",
-          "oklch(84% 0.005 248.2)",
-          "oklch(95% 0.002 248.2)"
-        ]
-      },
-      "text-main-dark": {
-        "role": "neutral",
-        "displayName": "Main text (dark)",
-        "canonical": "#f0f3f7",
-        "tonalRamp": [
-          "oklch(15% 0.002 255.5)",
-          "oklch(26% 0.003 255.5)",
-          "oklch(37% 0.005 255.5)",
-          "oklch(49% 0.006 255.5)",
-          "oklch(60% 0.006 255.5)",
-          "oklch(72% 0.005 255.5)",
-          "oklch(84% 0.003 255.5)",
-          "oklch(95% 0.001 255.5)"
-        ]
-      },
-      "text-muted-light": {
-        "role": "neutral",
-        "displayName": "Secondary text (light)",
-        "canonical": "#515b68",
-        "tonalRamp": [
-          "oklch(15% 0.007 255.0)",
-          "oklch(26% 0.013 255.0)",
-          "oklch(37% 0.020 255.0)",
-          "oklch(49% 0.025 255.0)",
-          "oklch(60% 0.025 255.0)",
-          "oklch(72% 0.021 255.0)",
-          "oklch(84% 0.013 255.0)",
-          "oklch(95% 0.006 255.0)"
-        ]
-      },
-      "text-muted-dark": {
-        "role": "neutral",
-        "displayName": "Secondary text (dark)",
-        "canonical": "#adb8c6",
-        "tonalRamp": [
-          "oklch(15% 0.007 254.4)",
-          "oklch(26% 0.013 254.4)",
-          "oklch(37% 0.019 254.4)",
-          "oklch(49% 0.023 254.4)",
-          "oklch(60% 0.023 254.4)",
-          "oklch(72% 0.020 254.4)",
-          "oklch(84% 0.013 254.4)",
-          "oklch(95% 0.005 254.4)"
-        ]
-      },
-      "line-light": {
-        "role": "neutral",
-        "displayName": "Panel rule (light)",
-        "canonical": "#d5dbe3",
-        "tonalRamp": [
-          "oklch(15% 0.004 255.5)",
-          "oklch(26% 0.007 255.5)",
-          "oklch(37% 0.011 255.5)",
-          "oklch(49% 0.013 255.5)",
-          "oklch(60% 0.013 255.5)",
-          "oklch(72% 0.011 255.5)",
-          "oklch(84% 0.007 255.5)",
-          "oklch(95% 0.003 255.5)"
-        ]
-      },
-      "line-dark": {
-        "role": "neutral",
-        "displayName": "Panel rule (dark)",
-        "canonical": "#353e4a",
-        "tonalRamp": [
-          "oklch(15% 0.007 255.7)",
-          "oklch(26% 0.013 255.7)",
-          "oklch(37% 0.020 255.7)",
-          "oklch(49% 0.024 255.7)",
-          "oklch(60% 0.024 255.7)",
-          "oklch(72% 0.021 255.7)",
-          "oklch(84% 0.013 255.7)",
-          "oklch(95% 0.006 255.7)"
-        ]
-      },
-      "control-line-light": {
-        "role": "neutral",
-        "displayName": "Control border (light)",
-        "canonical": "#a1adbb",
-        "tonalRamp": [
-          "oklch(15% 0.007 252.2)",
-          "oklch(26% 0.013 252.2)",
-          "oklch(37% 0.020 252.2)",
-          "oklch(49% 0.024 252.2)",
-          "oklch(60% 0.024 252.2)",
-          "oklch(72% 0.021 252.2)",
-          "oklch(84% 0.013 252.2)",
-          "oklch(95% 0.006 252.2)"
-        ]
-      },
-      "control-line-dark": {
-        "role": "neutral",
-        "displayName": "Control border (dark)",
-        "canonical": "#616e80",
-        "tonalRamp": [
-          "oklch(15% 0.009 256.5)",
-          "oklch(26% 0.018 256.5)",
-          "oklch(37% 0.027 256.5)",
-          "oklch(49% 0.032 256.5)",
-          "oklch(60% 0.032 256.5)",
-          "oklch(72% 0.028 256.5)",
-          "oklch(84% 0.018 256.5)",
-          "oklch(95% 0.007 256.5)"
-        ]
-      },
-      "action-light": {
-        "role": "primary",
-        "displayName": "Action blue (light)",
-        "canonical": "#205bc0",
-        "tonalRamp": [
-          "oklch(15% 0.048 260.5)",
-          "oklch(26% 0.092 260.5)",
-          "oklch(37% 0.141 260.5)",
-          "oklch(49% 0.170 260.5)",
-          "oklch(60% 0.170 260.5)",
-          "oklch(72% 0.146 260.5)",
-          "oklch(84% 0.092 260.5)",
-          "oklch(95% 0.039 260.5)"
-        ]
-      },
-      "action-dark": {
-        "role": "primary",
-        "displayName": "Action blue (dark)",
-        "canonical": "#88b5ff",
-        "tonalRamp": [
-          "oklch(15% 0.033 260.1)",
-          "oklch(26% 0.063 260.1)",
-          "oklch(37% 0.097 260.1)",
-          "oklch(49% 0.117 260.1)",
-          "oklch(60% 0.117 260.1)",
-          "oklch(72% 0.101 260.1)",
-          "oklch(84% 0.063 260.1)",
-          "oklch(95% 0.027 260.1)"
-        ]
-      },
-      "on-action-light": {
-        "role": "neutral",
-        "displayName": "Text on action blue (light)",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "oklch(15% 0.000 89.9)",
-          "oklch(26% 0.000 89.9)",
-          "oklch(37% 0.000 89.9)",
-          "oklch(49% 0.000 89.9)",
-          "oklch(60% 0.000 89.9)",
-          "oklch(72% 0.000 89.9)",
-          "oklch(84% 0.000 89.9)",
-          "oklch(95% 0.000 89.9)"
-        ]
-      },
-      "on-action-dark": {
-        "role": "neutral",
-        "displayName": "Text on action blue (dark)",
-        "canonical": "#121d30",
-        "tonalRamp": [
-          "oklch(15% 0.011 260.9)",
-          "oklch(26% 0.022 260.9)",
-          "oklch(37% 0.033 260.9)",
-          "oklch(49% 0.040 260.9)",
-          "oklch(60% 0.040 260.9)",
-          "oklch(72% 0.035 260.9)",
-          "oklch(84% 0.022 260.9)",
-          "oklch(95% 0.009 260.9)"
-        ]
-      },
-      "selection-light": {
-        "role": "primary",
-        "displayName": "Selected surface (light)",
-        "canonical": "#e8f0ff",
-        "tonalRamp": [
-          "oklch(15% 0.006 263.2)",
-          "oklch(26% 0.012 263.2)",
-          "oklch(37% 0.018 263.2)",
-          "oklch(49% 0.022 263.2)",
-          "oklch(60% 0.022 263.2)",
-          "oklch(72% 0.019 263.2)",
-          "oklch(84% 0.012 263.2)",
-          "oklch(95% 0.005 263.2)"
-        ]
-      },
-      "selection-dark": {
-        "role": "primary",
-        "displayName": "Selected surface (dark)",
-        "canonical": "#283f65",
-        "tonalRamp": [
-          "oklch(15% 0.020 260.0)",
-          "oklch(26% 0.039 260.0)",
-          "oklch(37% 0.060 260.0)",
-          "oklch(49% 0.072 260.0)",
-          "oklch(60% 0.072 260.0)",
-          "oklch(72% 0.062 260.0)",
-          "oklch(84% 0.039 260.0)",
-          "oklch(95% 0.017 260.0)"
-        ]
-      },
-      "error-light": {
-        "role": "semantic",
-        "displayName": "Error (light)",
-        "canonical": "#a12837",
-        "tonalRamp": [
-          "oklch(15% 0.044 19.0)",
-          "oklch(26% 0.084 19.0)",
-          "oklch(37% 0.130 19.0)",
-          "oklch(49% 0.156 19.0)",
-          "oklch(60% 0.156 19.0)",
-          "oklch(72% 0.134 19.0)",
-          "oklch(84% 0.084 19.0)",
-          "oklch(95% 0.036 19.0)"
-        ]
-      },
-      "error-dark": {
-        "role": "semantic",
-        "displayName": "Error (dark)",
-        "canonical": "#ff9aa5",
-        "tonalRamp": [
-          "oklch(15% 0.034 13.2)",
-          "oklch(26% 0.065 13.2)",
-          "oklch(37% 0.101 13.2)",
-          "oklch(49% 0.121 13.2)",
-          "oklch(60% 0.121 13.2)",
-          "oklch(72% 0.104 13.2)",
-          "oklch(84% 0.065 13.2)",
-          "oklch(95% 0.028 13.2)"
-        ]
-      },
-      "warning-light": {
-        "role": "semantic",
-        "displayName": "Warning (light)",
-        "canonical": "#835417",
-        "tonalRamp": [
-          "oklch(15% 0.027 68.0)",
-          "oklch(26% 0.052 68.0)",
-          "oklch(37% 0.080 68.0)",
-          "oklch(49% 0.096 68.0)",
-          "oklch(60% 0.096 68.0)",
-          "oklch(72% 0.083 68.0)",
-          "oklch(84% 0.052 68.0)",
-          "oklch(95% 0.022 68.0)"
-        ]
-      },
-      "warning-dark": {
-        "role": "semantic",
-        "displayName": "Warning (dark)",
-        "canonical": "#f5c678",
-        "tonalRamp": [
-          "oklch(15% 0.031 79.1)",
-          "oklch(26% 0.059 79.1)",
-          "oklch(37% 0.091 79.1)",
-          "oklch(49% 0.110 79.1)",
-          "oklch(60% 0.110 79.1)",
-          "oklch(72% 0.095 79.1)",
-          "oklch(84% 0.059 79.1)",
-          "oklch(95% 0.025 79.1)"
-        ]
-      },
-      "success-light": {
-        "role": "semantic",
-        "displayName": "Success (light)",
-        "canonical": "#1b6850",
-        "tonalRamp": [
-          "oklch(15% 0.023 167.8)",
-          "oklch(26% 0.045 167.8)",
-          "oklch(37% 0.069 167.8)",
-          "oklch(49% 0.084 167.8)",
-          "oklch(60% 0.084 167.8)",
-          "oklch(72% 0.072 167.8)",
-          "oklch(84% 0.045 167.8)",
-          "oklch(95% 0.019 167.8)"
-        ]
-      },
-      "success-dark": {
-        "role": "semantic",
-        "displayName": "Success (dark)",
-        "canonical": "#8ee4b9",
-        "tonalRamp": [
-          "oklch(15% 0.029 161.4)",
-          "oklch(26% 0.056 161.4)",
-          "oklch(37% 0.086 161.4)",
-          "oklch(49% 0.104 161.4)",
-          "oklch(60% 0.104 161.4)",
-          "oklch(72% 0.089 161.4)",
-          "oklch(84% 0.056 161.4)",
-          "oklch(95% 0.024 161.4)"
-        ]
-      }
+      "paper-light": { "role": "neutral", "displayName": "Paper ground (light)", "canonical": "oklch(98% 0.006 85)" },
+      "paper-panel-light": { "role": "neutral", "displayName": "Panel surface (light)", "canonical": "oklch(95.5% 0.007 85)" },
+      "paper-mat-light": { "role": "neutral", "displayName": "Canvas mat (light)", "canonical": "oklch(91.5% 0.009 85)" },
+      "ink-light": { "role": "neutral", "displayName": "Primary ink (light)", "canonical": "oklch(19% 0.010 60)" },
+      "accent-light": { "role": "primary", "displayName": "Operator amber (light)", "canonical": "oklch(54% 0.145 65)" },
+      "cool-light": { "role": "secondary", "displayName": "Instrument blue (light)", "canonical": "oklch(49% 0.14 250)" },
+      "paper-dark": { "role": "neutral", "displayName": "Graphite ground (dark)", "canonical": "oklch(17% 0.008 250)" },
+      "paper-panel-dark": { "role": "neutral", "displayName": "Graphite panel (dark)", "canonical": "oklch(21% 0.009 250)" },
+      "paper-mat-dark": { "role": "neutral", "displayName": "Canvas mat (dark)", "canonical": "oklch(13.5% 0.007 250)" },
+      "ink-dark": { "role": "neutral", "displayName": "Primary ink (dark)", "canonical": "oklch(95% 0.005 250)" },
+      "accent-dark": { "role": "primary", "displayName": "Operator amber (dark)", "canonical": "oklch(82% 0.15 80)" },
+      "cool-dark": { "role": "secondary", "displayName": "Instrument blue (dark)", "canonical": "oklch(77% 0.12 245)" }
     },
-    "typographyMeta": {
-      "empty-heading": {
-        "displayName": "Empty-state heading",
-        "purpose": "Central empty-state heading."
-      },
-      "page-heading": {
-        "displayName": "Page heading",
-        "purpose": "Names the active workspace."
-      },
-      "masthead-title": {
-        "displayName": "Masthead title",
-        "purpose": "Identifies Mockup Studio in the masthead."
-      },
-      "section-heading": {
-        "displayName": "Section heading",
-        "purpose": "Labels panels and groups."
-      },
-      "body": {
-        "displayName": "Body and fields",
-        "purpose": "Default prose and form controls."
-      },
-      "section-label": {
-        "displayName": "Section label",
-        "purpose": "Labels subgroups."
-      },
-      "status-label": {
-        "displayName": "Status label",
-        "purpose": "Status, zoom, canvas metadata and coordinate values."
-      }
+    "typography": {
+      "display": { "displayName": "Display heading", "purpose": "Workspace page headings." },
+      "section-heading": { "displayName": "Section heading", "purpose": "Panel and bench headings." },
+      "title": { "displayName": "Title", "purpose": "Subsection and empty-state titles." },
+      "body": { "displayName": "Body", "purpose": "Primary UI copy and controls." },
+      "label": { "displayName": "Label", "purpose": "Field labels and table headers." },
+      "measured": { "displayName": "Measured", "purpose": "Coordinates, dimensions, zoom, counts, filenames, and telemetry." }
     },
     "shadows": [
-      {
-        "name": "activity-drawer",
-        "value": "-4px -8px 20px #0002",
-        "purpose": "Separates the open Activity drawer from the workspace."
-      }
+      { "name": "popover-none", "value": "none", "purpose": "Console elevation uses lightness steps and 1px hairline rules without drop shadows in either mode." }
     ],
     "motion": [
-      {
-        "name": "theme-transform",
-        "value": "240ms cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Theme icon rotation and scale."
-      },
-      {
-        "name": "theme-opacity",
-        "value": "160ms ease-out",
-        "purpose": "Theme icon crossfade."
-      },
-      {
-        "name": "theme-reduced-motion",
-        "value": "80ms linear",
-        "purpose": "Opacity-only theme change when reduced motion is requested."
-      }
+      { "name": "theme-transform", "value": "240ms cubic-bezier(.16, 1, .3, 1)", "purpose": "Theme icon rotation and scale." },
+      { "name": "theme-opacity", "value": "160ms ease-out", "purpose": "Theme icon crossfade." },
+      { "name": "theme-reduced-motion", "value": "80ms linear", "purpose": "Opacity-only theme change when reduced motion is requested." }
     ],
     "breakpoints": [
-      {
-        "name": "fixed-rails",
-        "value": "1199px"
-      },
-      {
-        "name": "stacked-inspector",
-        "value": "899px"
-      },
-      {
-        "name": "stacked-workspace",
-        "value": "650px"
-      },
-      {
-        "name": "compact-masthead",
-        "value": "370px"
-      },
-      {
-        "name": "batch-stacked-tools",
-        "value": "1000px"
-      },
-      {
-        "name": "batch-history-column",
-        "value": "1440px"
-      }
+      { "name": "fixed-rails", "value": "1199px" },
+      { "name": "stacked-inspector", "value": "899px" },
+      { "name": "stacked-workspace", "value": "650px" },
+      { "name": "compact-masthead", "value": "370px" },
+      { "name": "batch-stacked-tools", "value": "1000px" },
+      { "name": "batch-history-column", "value": "1440px" }
     ]
   },
   "components": [
@@ -601,81 +47,49 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Exports a completed placement from the masthead.",
-      "html": "<button class=\"ds-primary\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/></svg>Export PNG</button>",
-      "css": ".ds-primary { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; background: var(--panel, #fff); color: var(--text, #22262a); border: 1px solid var(--control, #a1adbb); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; min-width: 100px; min-height: 34px; padding: 6px 10px; background: var(--blue, #205bc0); border-color: var(--blue, #205bc0); color: var(--on-blue, #fff); } .ds-primary:hover:not(:disabled) { filter: brightness(.91); } .ds-primary:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; } .ds-primary:disabled { cursor: default; opacity: .53; } .ds-primary:active:not(:disabled) { filter: brightness(.91); }"
+      "description": "Operator amber primary action button.",
+      "html": "<button class=\"primary\" type=\"button\">Export PNG</button>",
+      "css": "button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); border-radius: var(--radius-pill); min-height: 36px; padding: var(--space-2xs) var(--space-sm); font-weight: 600; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Invites a secondary action within the workspace.",
-      "html": "<button class=\"ds-secondary\" type=\"button\">Try a sample</button>",
-      "css": ".ds-secondary { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; background: var(--panel, #fff); color: var(--text, #22262a); border: 1px solid var(--control, #a1adbb); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; min-height: 34px; padding: 6px 10px; } .ds-secondary:hover:not(:disabled) { background: var(--selection, #e8f0ff); } .ds-secondary:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; } .ds-secondary:disabled { cursor: default; opacity: .53; } .ds-secondary:active:not(:disabled) { filter: brightness(.91); }"
-    },
-    {
-      "name": "Select Field",
-      "kind": "input",
-      "refersTo": "select-field",
-      "description": "Aligns an option control against its label in the placement inspector.",
-      "html": "<div class=\"ds-field-row\"><label for=\"ds-fit\">Artwork fit</label><select class=\"ds-select\" id=\"ds-fit\"><option>Contain</option><option>Cover · crop</option></select></div>",
-      "css": ".ds-field-row { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--text, #22262a); } .ds-select { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; background: var(--panel, #fff); color: var(--text, #22262a); border: 1px solid var(--control, #a1adbb); border-radius: 6px; min-height: 34px; width: 55%; min-width: 88px; padding: 6px 10px; } .ds-select:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; } .ds-select:disabled { opacity: .64; }"
+      "description": "Neutral secondary workspace action.",
+      "html": "<button type=\"button\">Try a sample</button>",
+      "css": "button { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink); border-radius: var(--radius-pill); min-height: 36px; padding: var(--space-2xs) var(--space-sm); }"
     },
     {
       "name": "Current Navigation",
       "kind": "nav",
       "refersTo": "navigation-current",
-      "description": "Marks the current workspace alongside other navigation destinations.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Studio\"><a class=\"ds-nav-link\" href=\"#editor\" aria-current=\"page\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7V6a2 2 0 0 1 2-2h1m10 0h1a2 2 0 0 1 2 2v1m0 10v1a2 2 0 0 1-2 2h-1m-10 0H6a2 2 0 0 1-2-2v-1m3-5h10\"/></svg>Layout Designer</a><a class=\"ds-nav-link\" href=\"#assets\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"15\" height=\"15\" x=\"7\" y=\"3\" rx=\"2\"/><path d=\"m7 14 3-3 3 3 3-4 6 6M2 7v12a2 2 0 0 0 2 2h12\"/><circle cx=\"12\" cy=\"8\" r=\"1\"/></svg>Assets</a></nav>",
-      "css": ".ds-nav { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; padding: 14px 10px; display: grid; gap: 3px; } .ds-nav-link { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 5px; color: var(--muted, #515b68); text-decoration: none; font-weight: 550; } .ds-nav-link:hover { background: var(--work, #f6f7f8); } .ds-nav-link[aria-current=page] { background: var(--selection, #e8f0ff); color: var(--blue, #205bc0); font-weight: 650; } .ds-nav-link:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; }"
-    },
-    {
-      "name": "Corner Position Row",
-      "kind": "custom",
-      "refersTo": "corner-selected",
-      "description": "Pairs the selected numbered canvas corner with its X and Y fields.",
-      "html": "<div class=\"ds-corner-row ds-selected\"><button type=\"button\" class=\"ds-corner-label\" aria-pressed=\"true\"><span class=\"ds-corner-number\">1</span>Top left</button><input class=\"ds-coordinate\" type=\"number\" value=\"42\" aria-label=\"Top left X percent\"><input class=\"ds-coordinate\" type=\"number\" value=\"20.5\" aria-label=\"Top left Y percent\"></div>",
-      "css": ".ds-corner-row { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr) minmax(46px,58px) minmax(46px,58px); align-items: center; gap: 6px; padding: 4px; border: 1px solid transparent; border-radius: 5px; } .ds-corner-row.ds-selected { background: var(--selection, #e8f0ff); border-color: var(--blue, #205bc0); } .ds-corner-label { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; justify-content: flex-start; min-height: 25px; text-align: left; font-size: 12px; line-height: 1.3; border: 0; border-radius: 6px; padding: 2px; background: transparent; color: var(--text, #22262a); } .ds-corner-label:hover:not(:disabled) { background: var(--selection, #e8f0ff); } .ds-corner-number { display: grid; place-items: center; min-width: 19px; height: 19px; background: var(--work, #f6f7f8); color: var(--muted, #515b68); border: 1px solid var(--control, #a1adbb); border-radius: 4px; } .ds-selected .ds-corner-number { background: var(--blue, #205bc0); color: var(--on-blue, #fff); border-color: var(--blue, #205bc0); } .ds-coordinate { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; background: var(--panel, #fff); color: var(--text, #22262a); border: 1px solid var(--control, #a1adbb); border-radius: 6px; width: 100%; min-width: 0; min-height: 28px; padding: 4px; font-size: 12px; font-variant-numeric: tabular-nums; } .ds-corner-label:focus-visible, .ds-coordinate:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; } .ds-corner-label:disabled { cursor: default; opacity: .53; } .ds-coordinate:disabled { opacity: .64; }"
-    },
-    {
-      "name": "Connection Status Strip",
-      "kind": "custom",
-      "refersTo": "status-strip",
-      "description": "Shows local service readiness and opens the Activity drawer.",
-      "html": "<footer class=\"ds-status\"><span class=\"ds-connection ds-connected\" role=\"status\"><span class=\"ds-dot\"></span>Local service ready</span><button class=\"ds-activity\" type=\"button\" aria-expanded=\"false\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/></svg>Activity</button></footer>",
-      "css": ".ds-status { font: 14px/1.45 \"Segoe UI\", system-ui, sans-serif; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 14px; min-height: 34px; background: var(--head, #22262a); color: var(--head-text, #f6f7f8); font-size: 12px; } .ds-connection { display: inline-flex; align-items: center; gap: 8px; } .ds-dot { width: 7px; height: 7px; border-radius: 50%; background: #f1bc79; } .ds-connected .ds-dot { background: #8ee4b9; } .ds-activity { font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; min-height: 29px; padding: 6px 10px; border: 0; border-radius: 6px; color: inherit; background: var(--head, #22262a); } .ds-activity:hover { background: #3a4658; } .ds-activity:focus-visible { outline: 2px solid var(--blue, #205bc0); outline-offset: 3px; }"
+      "description": "Active left-rail navigation item with amber left rule and soft tint.",
+      "html": "<a href=\"#editor\" aria-current=\"page\">Layout Designer</a>",
+      "css": ".sidebar nav a[aria-current=page] { background: var(--color-accent-soft); color: var(--color-ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--color-accent); }"
     }
   ],
   "narrative": {
-    "northStar": "Workshop Desk",
-    "overview": "Workshop Desk keeps source assets and exact placement controls in reach while the room image owns the center. The usual palette, selected by the owner, pairs neutral gray surfaces with blue controls for a workspace that works in daylight and low room light.\n\nThe room and artwork stay in full color across appearances. A paired outline and small hollow handles show the placement on the image. Corner names and numbers appear in the inspector.",
+    "northStar": "Console Calibration Bench",
+    "overview": "Mockup Studio adopts Hallmark Console (paper Light + graphite Dark) with Impeccable Operate discipline: hairline-cut bench seams, Host Grotesk UI typography paired with Atkinson Hyperlegible Mono for measured figures, and warm operator amber vs cool instrument blue over unaltered full-color room artwork.",
     "keyCharacteristics": [
-      "Dark masthead and status strip in both appearances.",
-      "Full-color preview on a quiet grid mat.",
-      "Compact, aligned fields with a shared selection between the canvas and inspector."
+      "Dual paper/graphite colorways with zero drop shadows on dark.",
+      "Hairline-cut multi-panel seams replacing generic bordered cards.",
+      "Self-hosted Host Grotesk and Atkinson Hyperlegible Mono for offline reliability."
     ],
     "rules": [
-      {
-        "name": "The Blue Selection Rule",
-        "body": "Pair the selected surface with blue control text or borders. Use the same blue for the keyboard focus outline.",
-        "section": "colors"
-      },
-      {
-        "name": "The Placement Outline Rule",
-        "body": "Draw a 3 px dark stroke below a 1 px light stroke and center a hollow square on each corner. Match the selected marker to its coordinate row. The dark and light strokes are `#152840` and `#e8f3ff` across appearances.",
-        "section": "elevation"
-      }
+      { "name": "Dual-Register Rule", "body": "Host Grotesk for UI/prose; Atkinson Hyperlegible Mono with tabular slashed-zero numerals for coordinates, dimensions, and telemetry.", "section": "typography" },
+      { "name": "Operator vs Instrument Rule", "body": "Amber marks operator actions and selection; steel-blue marks measured readiness, calibration, and counts.", "section": "colors" },
+      { "name": "Placement Outline Rule", "body": "Keep the 3px dark stroke below a 1px light or amber stroke with hollow corner handles over full-color room imagery.", "section": "elevation" }
     ],
     "dos": [
-      "Do preserve the artwork and room colors when switching appearance.",
-      "Do provide a labelled keyboard control for placement and resize interactions.",
-      "Do pair connection and operation colors with visible state text.",
-      "Do keep layout guides on the preview interface."
+      "Preserve artwork and room colors across appearances.",
+      "Keep explicit keyboard controls and three-channel disabled states.",
+      "Maintain zero horizontal overflow down to 390px."
     ],
     "donts": [
-      "Don't use blue as decoration on neutral work surfaces.",
-      "Don't require dragging to set an exact corner.",
-      "Don't show a numeric progress value without a measurement."
+      "Do not tint or invert room photographs or poster artwork.",
+      "Do not stack generic bordered card boxes.",
+      "Do not use monospace on UI labels or headings."
     ]
   }
 }

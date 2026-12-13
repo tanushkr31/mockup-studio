@@ -258,10 +258,10 @@ export function EditorCanvas({ selected, onSelect }: {
                   return <Group key={id} draggable={!panMode} onDragStart={select}
                     onDragEnd={event => dropSlot(event.currentTarget as Konva.Group, id)}>
                     <Line closed points={path} stroke="#152840" strokeWidth={selectedSlot ? 4 : 3} listening={false} />
-                    <Line closed points={path} stroke={selectedSlot ? "#9fcaff" : "#e8f3ff"} strokeWidth={selectedSlot ? 2 : 1}
+                    <Line closed points={path} stroke={selectedSlot ? "#f5c678" : "#e8f3ff"} strokeWidth={selectedSlot ? 2 : 1}
                       fill="transparent" onClick={select} onTap={select} />
                     {showLabel && <Group x={x - 21} y={y} listening={false}>
-                      <Rect width={42} height={17} cornerRadius={4} fill={selectedSlot ? "#205bc0" : "#152840"} />
+                      <Rect width={42} height={17} cornerRadius={4} fill={selectedSlot ? "#b86b11" : "#152840"} />
                       <Text text={label} y={3} width={42} fontSize={11} fontStyle="bold" align="center" fill="#fff" />
                     </Group>}
                   </Group>;
@@ -281,7 +281,7 @@ export function EditorCanvas({ selected, onSelect }: {
                   onDragEnd={(event) => changePoint(index, event.currentTarget as Konva.Group, true)}>
                   <Circle radius={16} fill="transparent" />
                   <Rect x={-4} y={-4} width={8} height={8} stroke="#152840" strokeWidth={3} listening={false} />
-                  <Rect x={-4} y={-4} width={8} height={8} stroke={selected === index ? "#88b5ff" : "#f8fbff"}
+                  <Rect x={-4} y={-4} width={8} height={8} stroke={selected === index ? "#f5c678" : "#f8fbff"}
                     strokeWidth={selected === index ? 2 : 1} listening={false} />
                 </Group>)}
               </Group>}
@@ -325,7 +325,7 @@ export function Placement({ selected, onSelect }: {
     <legend>{wall ? "Wall corners" : "Corner positions"}</legend>
     <div className="corner-row corner-heading"><span>Point</span><span>X %</span><span>Y %</span></div>
     {corners.map((name, index) => <div key={name} className={"corner-row " + (selected === index && (ready || wall) ? "selected" : "")}>
-      <button className="corner-label" aria-pressed={selected === index && Boolean(ready || wall)} onClick={() => onSelect(index)}>
+      <button type="button" className="corner-label" aria-pressed={selected === index && Boolean(ready || wall)} onClick={() => onSelect(index)}>
         <span className="corner-number">{index + 1}</span>{name}
       </button>
       {(["x", "y"] as const).map((axis) => {
@@ -360,10 +360,10 @@ export function Placement({ selected, onSelect }: {
     {!ready && <p className="muted">{draft?.backgroundId ? "Import a poster or choose one from Assets." :
       "Add a room and poster to position your artwork."}</p>}
     {(draft?.backgroundId || draft?.artworkId) && <div className="wall-actions">
-      <button aria-disabled={!draft?.artworkId} aria-keyshortcuts="Delete" title="Clear artwork (Delete)" onClick={() => {
+      <button type="button" aria-disabled={!draft?.artworkId} aria-keyshortcuts="Delete" title="Clear artwork (Delete)" onClick={() => {
         if (draft?.artworkId) update({ artworkId: null });
       }}>Clear artwork</button>
-      <button disabled={!ready} onClick={() => update(defaultCornerPlacement)}>Reset placement</button>
+      <button type="button" disabled={!ready} onClick={() => update(defaultCornerPlacement)}>Reset placement</button>
     </div>}
     <fieldset disabled={!ready}>
       <div className="field-row"><label htmlFor="art-fit">Artwork fit</label>

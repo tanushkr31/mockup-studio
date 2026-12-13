@@ -1,153 +1,129 @@
 ---
 name: Mockup Studio
-description: A local poster mockup workspace for precise visual placement.
+description: A local poster mockup workspace built on the Console Calibration Bench system.
 colors:
-  masthead-light: "#22262a"
-  masthead-dark: "#171a1e"
-  masthead-text-light: "#f6f7f8"
-  masthead-text-dark: "#f0f3f7"
-  masthead-line-light: "#526071"
-  masthead-line-dark: "#505967"
-  panel-light: "#ffffff"
-  panel-dark: "#21252b"
-  workspace-light: "#f6f7f8"
-  workspace-dark: "#191d22"
-  mat-light: "#e9edf2"
-  mat-dark: "#15191e"
-  mat-grid-light: "#dbe1e9"
-  mat-grid-dark: "#242c36"
-  text-main-light: "#22262a"
-  text-main-dark: "#f0f3f7"
-  text-muted-light: "#515b68"
-  text-muted-dark: "#adb8c6"
-  line-light: "#d5dbe3"
-  line-dark: "#353e4a"
-  control-line-light: "#a1adbb"
-  control-line-dark: "#616e80"
-  action-light: "#205bc0"
-  action-dark: "#88b5ff"
-  on-action-light: "#ffffff"
-  on-action-dark: "#121d30"
-  selection-light: "#e8f0ff"
-  selection-dark: "#283f65"
-  error-light: "#a12837"
-  error-dark: "#ff9aa5"
-  warning-light: "#835417"
-  warning-dark: "#f5c678"
-  success-light: "#1b6850"
-  success-dark: "#8ee4b9"
+  paper-light: "oklch(98% 0.006 85)"
+  paper-panel-light: "oklch(95.5% 0.007 85)"
+  paper-mat-light: "oklch(91.5% 0.009 85)"
+  ink-light: "oklch(19% 0.010 60)"
+  muted-light: "oklch(45% 0.012 65)"
+  rule-light: "oklch(84% 0.009 75)"
+  control-rule-light: "oklch(54% 0.012 70)"
+  accent-light: "oklch(54% 0.145 65)"
+  accent-ink-light: "oklch(98.5% 0.004 85)"
+  accent-soft-light: "oklch(93% 0.035 75)"
+  cool-light: "oklch(49% 0.14 250)"
+  cool-soft-light: "oklch(92% 0.028 250)"
+  paper-dark: "oklch(17% 0.008 250)"
+  paper-panel-dark: "oklch(21% 0.009 250)"
+  paper-mat-dark: "oklch(13.5% 0.007 250)"
+  ink-dark: "oklch(95% 0.005 250)"
+  muted-dark: "oklch(71% 0.010 250)"
+  rule-dark: "oklch(31% 0.010 250)"
+  control-rule-dark: "oklch(53% 0.012 250)"
+  accent-dark: "oklch(82% 0.15 80)"
+  accent-ink-dark: "oklch(18% 0.04 75)"
+  accent-soft-dark: "oklch(29% 0.05 80)"
+  cool-dark: "oklch(77% 0.12 245)"
+  cool-soft-dark: "oklch(29% 0.05 245)"
+  error-light: "oklch(48% 0.18 25)"
+  error-dark: "oklch(72% 0.15 25)"
+  warn-light: "oklch(50% 0.13 72)"
+  warn-dark: "oklch(80% 0.14 80)"
+  ok-light: "oklch(46% 0.13 152)"
+  ok-dark: "oklch(76% 0.15 150)"
 typography:
-  empty-heading:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "28px"
-    fontWeight: 650
-    lineHeight: 1.15
-    letterSpacing: "-.03em"
-  page-heading:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "21px"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-.025em"
-  masthead-title:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "16px"
-    fontWeight: 650
-    lineHeight: 1.45
+  display:
+    fontFamily: "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.025em"
   section-heading:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 650
-    lineHeight: 1.45
+    fontFamily: "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: 1.15
+  title:
+    fontFamily: "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.25
   body:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "14px"
+    fontFamily: "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.45
-  section-label:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 650
-    lineHeight: 1.45
-  status-label:
-    fontFamily: "Segoe UI, system-ui, sans-serif"
-    fontSize: "12px"
+    lineHeight: 1.5
+  label:
+    fontFamily: "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  measured:
+    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.4
 rounded:
-  detail: "4px"
-  selection: "5px"
-  control: "6px"
-  surface: "8px"
+  chip: "4px"
+  pill: "6px"
+  card: "8px"
 spacing:
-  compact: "4px"
-  control-gap: "8px"
-  section-gap: "12px"
-  panel-inset: "16px"
+  2xs: "4px"
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+  xl: "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.action-light}"
-    textColor: "{colors.on-action-light}"
-    rounded: "{rounded.control}"
-    padding: "6px 10px"
+    backgroundColor: "{colors.accent-light}"
+    textColor: "{colors.accent-ink-light}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
   button-secondary:
-    backgroundColor: "{colors.panel-light}"
-    textColor: "{colors.text-main-light}"
-    rounded: "{rounded.control}"
-    padding: "6px 10px"
-  button-secondary-hover:
-    backgroundColor: "{colors.selection-light}"
-  select-field:
-    backgroundColor: "{colors.panel-light}"
-    textColor: "{colors.text-main-light}"
-    rounded: "{rounded.control}"
-    padding: "6px 10px"
+    backgroundColor: "{colors.paper-panel-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
+  input-field:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
   navigation-current:
-    backgroundColor: "{colors.selection-light}"
-    textColor: "{colors.action-light}"
-    rounded: "{rounded.selection}"
-    padding: "9px 10px"
-  corner-field:
-    backgroundColor: "{colors.panel-light}"
-    textColor: "{colors.text-main-light}"
-    rounded: "{rounded.control}"
-    padding: "4px"
+    backgroundColor: "{colors.accent-soft-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.pill}"
+    padding: "8px 12px"
   corner-selected:
-    backgroundColor: "{colors.selection-light}"
-    rounded: "{rounded.selection}"
+    backgroundColor: "{colors.accent-soft-light}"
+    rounded: "{rounded.pill}"
     padding: "4px"
-  number-selected:
-    backgroundColor: "{colors.action-light}"
-    textColor: "{colors.on-action-light}"
-    rounded: "{rounded.detail}"
-    height: "19px"
   status-strip:
-    backgroundColor: "{colors.masthead-light}"
-    textColor: "{colors.masthead-text-light}"
-    padding: "0 14px"
+    backgroundColor: "{colors.paper-panel-light}"
+    textColor: "{colors.ink-light}"
+    padding: "0 16px"
 ---
 
 # Design System: Mockup Studio
 
 <!-- impeccable:design-map -->
 Name: Mockup Studio
-Colors: primary: action-light #205bc0; neutral: masthead-light #22262a; semantic: error-light #a12837; primary: action-dark #88b5ff; primary: selection-light #e8f0ff; primary: selection-dark #283f65 (+28 more in the sidecar)
-Fonts: Segoe UI (empty-heading, page-heading, masthead-title, section-heading, body, section-label, status-label)
-Type sizes: empty-heading 28px, page-heading 21px, masthead-title 16px, section-heading 15px, body 14px, section-label 13px, status-label 12px
-Spacing: compact 4px, control-gap 8px, section-gap 12px, panel-inset 16px
-Radius: detail 4px, selection 5px, control 6px, surface 8px
-North Star: Workshop Desk
+North Star: Console Calibration Bench (Hallmark Console paper+graphite + Impeccable Operate seed:a9ae795324e07618)
+Colors: paper-light oklch(98% 0.006 85); paper-dark oklch(17% 0.008 250); accent-light oklch(54% 0.145 65); accent-dark oklch(82% 0.15 80); cool-light oklch(49% 0.14 250); cool-dark oklch(77% 0.12 245)
+Fonts: Host Grotesk (display, body, UI controls) + Atkinson Hyperlegible Mono (measured coordinates, dimensions, zoom, telemetry)
+Spacing: strict 4px scale (4, 8, 12, 16, 24, 40px)
+Radius: chip 4px, pill/control 6px, surface 8px
 Rules:
-- The Blue Selection Rule. Pair the selected surface with blue control text or borders.
-- The Placement Outline Rule. Draw a 3 px dark stroke below a 1 px light stroke and center a hollow square on each corner.
+- Dual-Register Rule. Host Grotesk carries headings, prose, and buttons; Atkinson Hyperlegible Mono with tabular slashed-zero numerals carries coordinates, pixel/mm dimensions, zoom percentages, and telemetry.
+- Operator vs Instrument Rule. Warm amber (`--color-accent`) marks operator intent (primary export/build actions, active nav, selected corner/slot); cool steel-blue (`--color-cool`) marks measured instrument output (calibration state, queue/service readiness, counts).
+- Placement Outline Rule. Keep the 3px dark stroke (`#152840`) under a 1px light stroke (`#e8f3ff`, or amber `#f5c678` when selected) with 8px hollow square corner handles over full-color room imagery.
 Don't:
-- Don't use blue as decoration on neutral work surfaces.
-- Don't require dragging to set an exact corner.
-- Don't show a numeric progress value without a measurement.
+- Don't tint, invert, or filter user room photographs or poster artwork across Light/Dark themes.
+- Don't stack generic bordered card-in-card boxes; divide regions with 1px hairline seams or recessed `--color-paper-3` media wells.
+- Don't use monospace on UI labels, headings, or action buttons, and never use off-4px spacing outside optical 2px tweaks.
 Do:
-- Do preserve the artwork and room colors when switching appearance.
-- Do provide a labelled keyboard control for placement and resize interactions.
-- Do pair connection and operation colors with visible state text.
-- Do keep layout guides on the preview interface.
-Components (12): Buttons and fields., Theme toggle., Navigation., Corner controls., Wall layout., Workspace feedback., Primary Button, Secondary Button, Select Field, Current Navigation, Corner Position Row, Connection Status Strip
-Full: .impeccable/design-full.md (read a section when you need its detail)
+- Do preserve three disabled channels (fill, ink, `not-allowed` + native `disabled`), instant `:focus-visible` rings, and `prefers-reduced-motion` fallbacks.
+- Do collapse rails and switch multi-column benches cleanly down to 390px without horizontal overflow (`overflow-x: clip`).
+Full: .impeccable/design-full.md

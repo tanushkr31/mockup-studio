@@ -93,7 +93,7 @@ export function Scenes() {
         await json("/scenes", body("POST", { id: crypto.randomUUID(), preset, prompt, seed, variants, provider, reference: reference || null, sourceNotes: notes }));
       } catch (e) { setError(String(e)); } finally { setBusy(false); }
     }}><fieldset disabled={busy}><legend>Create a room background</legend>
-    <label>Prompt<textarea rows={5} required maxLength={2048} value={prompt} onChange={e => setPrompt(e.target.value)} /></label>
+    <label>Prompt<textarea rows={7} required maxLength={2048} value={prompt} onChange={e => setPrompt(e.target.value)} /></label>
     <label>Provider<select value={provider} onChange={e => setProvider(e.target.value)}>
       <option value="fixture">Illustrated fixture · offline</option>
       {Object.entries(models.data?.models ?? {}).map(([k, ready]) => <option key={k} value={k} disabled={!ready}>{k.toUpperCase()}{ready ? " · Vulkan" : " · install in System Centre"}</option>)}</select></label>

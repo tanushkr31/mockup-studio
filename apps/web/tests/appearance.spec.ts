@@ -41,8 +41,8 @@ test("all studio pages share the persistent animated theme toggle", async ({ pag
         background: getComputedStyle(element).backgroundColor,
         foreground: getComputedStyle(element).color,
       }));
-      expect(palette.background).toBe(theme === "light" ? "rgb(246, 247, 248)" : "rgb(25, 29, 34)");
-      expect(palette.foreground).toBe(theme === "light" ? "rgb(34, 38, 42)" : "rgb(240, 243, 247)");
+      expect(palette.background).toBe(theme === "light" ? "oklch(0.98 0.006 85)" : "oklch(0.17 0.008 250)");
+      expect(palette.foreground).toBe(theme === "light" ? "oklch(0.19 0.01 60)" : "oklch(0.95 0.005 250)");
       if (index === 0) await expect(page.getByText("Mockup preview", { exact: true })).toBeVisible();
       if (index === 1) {
         await expect(page.locator(".asset-thumbnail img")).toHaveCount(2);
@@ -52,7 +52,7 @@ test("all studio pages share the persistent animated theme toggle", async ({ pag
       if (index === 2) {
         const placeholder = await page.getByPlaceholder("Search title or tag").evaluate(element =>
           getComputedStyle(element, "::placeholder").color);
-        expect(placeholder).toBe(theme === "light" ? "rgb(81, 91, 104)" : "rgb(173, 184, 198)");
+        expect(placeholder).toBe(theme === "light" ? "oklch(0.45 0.012 65)" : "oklch(0.71 0.01 250)");
       }
       await page.screenshot({ path: resolve(output, `${index}-${theme}-desktop.png`), fullPage: true });
       await page.setViewportSize({ width: 390, height: 850 });

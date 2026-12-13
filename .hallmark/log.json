@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "none (app screen)",
+  "nav": "left-rail-and-masthead",
+  "footer": "telemetry-strip",
+  "imagery": "user-rooms-and-posters",
+  "photos": [],
+  "entry": "apps/web/src/Studio.tsx",
+  "fingerprint": "console-paper-graphite-calibration-bench",
+  "sections": [
+   "Layout Designer",
+   "Assets",
+   "Templates",
+   "Batch Studio",
+   "Scene Studio",
+   "Utilities",
+   "System Centre"
+  ],
+  "signature": "hairline-cut-calibration-bench",
+  "waived": [],
+  "prompt": "Full Hallmark + Impeccable redesign of Mockup Studio (Console paper+graphite, Operate mode)",
+  "date": "2026-12-13"
+ }
+]
