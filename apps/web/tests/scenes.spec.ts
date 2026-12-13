@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -11,7 +12,7 @@ test("scene presets, variant review and template approval work in both appearanc
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(process.env.MOCKUP_SMOKE_URL!);
   await page.getByRole("link", { name: "Scene Studio" }).click();
-  await page.getByLabel("Appearance").selectOption("light");
+  await setTheme(page, "light");
   await expect(page.getByRole("heading", { name: "Your next room starts here" })).toBeVisible();
   await page.getByRole("radio", { name: "Gallery", exact: true }).check();
   await expect(page.getByRole("textbox", { name: "Prompt", exact: true })).toHaveValue(/gallery wall/);
@@ -33,7 +34,7 @@ test("scene presets, variant review and template approval work in both appearanc
   await expect(page.getByAltText("Gallery variant")).toBeVisible();
   await page.getByText("View generation prompt", { exact: true }).click();
   await page.screenshot({ path: resolve(output, "results-light.png"), fullPage: true });
-  await page.getByLabel("Appearance").selectOption("dark");
+  await setTheme(page, "dark");
   await page.screenshot({ path: resolve(output, "results-dark.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 850 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

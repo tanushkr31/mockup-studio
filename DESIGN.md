@@ -153,7 +153,7 @@ Action blue marks the primary button, focus, current navigation, pressed tools, 
 
 ### Neutral and status
 
-Use main text for controls and secondary text for source filenames, hints, and canvas metadata. Control borders are stronger than panel rules. Warning, error, and success colors support visible state text. System appearance follows the OS-provided color scheme. The studio preserves the user's System, Light, or Dark choice on relaunch.
+Use main text for controls and secondary text for source filenames, hints, and canvas metadata. Control borders are stronger than panel rules. Warning, error, and success colors support visible state text. Before a manual choice, appearance follows the OS-provided color scheme. The header icon toggles Light and Dark and preserves the choice on relaunch.
 
 **The Blue Selection Rule.** Pair the selected surface with blue control text or borders. Use the same blue for the keyboard focus outline.
 
@@ -190,7 +190,7 @@ Use 6 px corners for controls and notices, 5 px for navigation selection and cor
 ## Components
 
 - **Buttons and fields.** Standard controls have a 34 px minimum height, a 1 px control border, and 6 px by 10 px padding. Secondary buttons hover to the selected surface. The blue primary button darkens on hover. Disabled buttons dim. Keyboard focus uses a 2 px blue outline with 3 px offset. The canvas draws focus inside its boundary, and the divider takes a blue fill on hover and focus.
-- **Appearance menu.** Reuse Placement's native customizable select with a themed panel, 6 px corners, 4 px menu inset and 34 px option rows. Mark the current choice with a check and blue selected surface/text. Keep the header trigger dark with a light blue hover/focus indicator. Retain the native fallback where customizable selects are unavailable.
+- **Theme toggle.** A 40 px icon button replaces the Appearance label and menu. Show the current theme as a sun or moon; the tooltip and accessible name describe the opposite theme action. Crossfade the icons over 160 ms and rotate over 240 ms on activation, with an 80 ms opacity-only reduced-motion alternative. Keep the header surface dark, with a light blue hover border and keyboard focus ring. Theme changes leave preview pixels untouched.
 - **Navigation.** Each row pairs an icon and text. Hover uses the workspace tone. The current page uses blue text, a selected surface, and `aria-current`.
 - **Corner controls.** Canvas handles have an 8 px hollow square and a 32 px drag target. Inspector rows identify each corner by name and number. The selected row uses a blue border and a filled number. The compact X and Y inputs show percent values and give keyboard users exact control over placement.
 - **Wall layout.** The same corner controls set the wall plane. Slot badges sit above the artwork and highlight the selected slot. Dashed guides mark obstacles. The Placement inspector scrolls independently on desktop so the room stays in view while editing measurements. Keep clear, reset and remove actions next to the slot picker. After removal, focus the picker or Add slots if the wall is empty.

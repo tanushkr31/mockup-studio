@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -33,11 +34,10 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
     if (name === "System Centre") await expect(page.getByText("Optional · not configured")).toBeVisible();
   }
 
-  const appearance = page.getByRole("combobox", { name: "Appearance" });
-  await expect(appearance).toHaveValue("system");
+  await expect(page.locator(".theme-toggle")).toBeVisible();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await appearance.selectOption("light");
+  await setTheme(page, "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
@@ -142,7 +142,7 @@ test("the local workflow imports, edits, persists, and exports in both themes", 
   }
   const light = await exportHash();
   const lightCanvas = await canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  await appearance.selectOption("dark");
+  await setTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(topLeft).toHaveValue("42");
   expect(await exportHash()).toBe(light);

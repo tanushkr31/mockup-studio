@@ -1,5 +1,17 @@
 # Mockup Studio status
 
+## T12 follow-up · Folder rename utility
+
+- Added a shared [Rename files UI](../apps/web/src/Renames.tsx) in the Utilities sidebar page and Batch Studio's Artwork disclosure. Folder/prefix inputs preserve the existing script's four-digit sequence and extensions, with before/after review. The [local API](../backend/mockup_studio/renames.py) checkpoints each rename, advances in groups of 25, supports cancellation/resume/retry and restart recovery, and blocks collisions, changed sources, links, network and app/data paths. File bytes are preserved; the original PowerShell script remains available. README, the T12 plan note, generated API contracts and the [surface brief](../.impeccable/surfaces/apps-web-src-renames-tsx.md) record the scope.
+- All **20 backend tests**, Ruff, frontend TypeScript/production build, ESLint and diff checks passed. The [real Edge workflow](../apps/web/tests/renames.spec.ts) passed keyboard preview, shared Batch/Utilities state, cancellation at 25/60, reload/resume, navigation, preserved bytes, empty/error states and overflow checks at 1440/390 px in both themes. Inspected renders; impeccable detector returned no findings and independent finish review: **ship**. Generic viewport check passed fold placement; its dead-action report targets the intentionally disabled empty form (populated actions passed Edge). Browser/service checks required execution outside isolation. Existing bundle-size and Starlette warnings remain.
+- No feature blocker. Source UI built; restart the source service to load the rename API, then open Utilities. Separate installed/offline copies were not refreshed; a second Windows machine remains unverified. Next suggested ID remains T17; stopped at this T12 follow-up gate.
+
+## T03 follow-up · Animated theme icon
+
+- Replaced the shared Appearance label/dropdown with a 40 px sun/moon button in [Studio](../apps/web/src/Studio.tsx), [theme state](../apps/web/src/theme.ts) and [styles](../apps/web/src/studio.css). One click switches Light/Dark; keyboard name/tooltip describe the action. Windows appearance applies until a manual choice, which persists. Icons crossfade/rotate with opacity-only reduced motion. Updated PRODUCT.md, DESIGN.md, the shell brief and browser helpers/specs.
+- TypeScript/production build, ESLint and scoped diff checks passed. Final Edge appearance workflow passed at 1440/390 px across six routes, including keyboard use, persistence, initial OS changes, reduced-motion styling and identical preview pixels. Inspected desktop/mobile renders and normal/reduced motion filmstrips; independent motion review: **ship**, no material fixes. Impeccable detector returned no findings. Browser and temporary loopback service required execution outside isolation; existing bundle-size warning remains.
+- No blocker. Source UI built; separate installed/offline copies were not refreshed. Next suggested ID remains T17; stopped at this T03 follow-up gate.
+
 ## Commit verification · Studio updates and session recovery
 
 - Verified all pending Batch Studio, Scene Studio, System Centre, appearance and session-recovery changes together for the owner's requested commit/push. All 16 backend tests, Ruff, frontend ESLint and TypeScript/production build passed. Removed trailing blank lines in the scene browser test. Prior rendered/browser checks are recorded below; existing bundle-size and Starlette warnings remain.

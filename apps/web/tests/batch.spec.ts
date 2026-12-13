@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { copyFile, mkdir } from "node:fs/promises";
@@ -48,7 +49,7 @@ test("approve a fixture scene, map artwork and export a durable batch", async ({
   const folder = resolve(process.cwd(), "../../runtime/release-review");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: resolve(folder, "batch-light.png"), fullPage: true });
-  await page.getByLabel("Appearance").selectOption("dark");
+  await setTheme(page, "dark");
   await page.setViewportSize({ width: 390, height: 850 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -66,7 +67,7 @@ test("approve a fixture scene, map artwork and export a durable batch", async ({
   expect((await downloaded).suggestedFilename()).toBe("mockup-001.png");
   expect(errors).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByLabel("Appearance").selectOption("light");
+  await setTheme(page, "light");
   const images = resolve(process.cwd(), "../../runtime/batch-redesign-43-images");
   await mkdir(images, { recursive: true });
   await Promise.all(Array.from({ length: 43 }, (_, i) => copyFile(resolve(process.cwd(), "../../fixtures/sample-poster.png"), resolve(images, `poster-${String(i + 1).padStart(2, "0")}.png`))));
@@ -82,7 +83,7 @@ test("approve a fixture scene, map artwork and export a durable batch", async ({
   await expect(page.locator(".batch-art-thumbnail img").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: resolve(process.cwd(), "../../runtime/release-review/batch-43-desktop.png"), fullPage: true });
-  await page.getByLabel("Appearance").selectOption("dark");
+  await setTheme(page, "dark");
   await page.setViewportSize({ width: 390, height: 850 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.evaluate(() => window.scrollTo(0, 0));

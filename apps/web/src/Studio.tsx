@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  Activity, ArrowDownToLine, Blocks, Images, Layers, MonitorCog, ScanLine, X,
+  Activity, ArrowDownToLine, Blocks, Images, Layers, MonitorCog, Moon, ScanLine, Sun, Wrench, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { json, type Readiness } from "./api";
@@ -12,7 +12,8 @@ import { Divider } from "./Shell";
 import { TemplateLibrary } from "./Templates";
 import { Scenes } from "./Scenes";
 import { SystemCentre } from "./SystemCentre";
-import { useAppearance, type Appearance } from "./theme";
+import { RenameConnection, Utilities } from "./Renames";
+import { useAppearance } from "./theme";
 import { useWallInspection } from "./wallLayout";
 import "./studio.css";
 
@@ -22,6 +23,7 @@ const pages = [
   { id: "templates", name: "Templates", Icon: Layers },
   { id: "batch", name: "Batch Studio", Icon: Blocks },
   { id: "scenes", name: "Scene Studio", Icon: Images },
+  { id: "utilities", name: "Utilities", Icon: Wrench },
   { id: "system", name: "System Centre", Icon: MonitorCog },
 ] as const;
 function currentPage() {
@@ -103,17 +105,20 @@ export function Studio() {
   const widths = { "--left-width": left + "px", "--right-width": right + "px" } as CSSProperties;
   return <div className="studio" ref={studio}>
     <BatchConnection />
+    <RenameConnection />
     <a href="#workspace" className="skip-link" onClick={(event) => {
       event.preventDefault(); document.getElementById("workspace")?.focus();
     }}>Skip to workspace</a>
     <header className="masthead">
       <a href="#editor" className="brand"><span className="brand-mark"><ScanLine size={18} /></span>Mockup Studio</a>
       <div className="header-actions">
-        <label className="appearance"><span>Appearance</span>
-          <select value={appearance} onChange={(event) => setAppearance(event.target.value as Appearance)}>
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
-        </label>
+        <button className="theme-toggle" type="button" data-theme={appearance}
+          aria-label={appearance === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          title={appearance === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={() => setAppearance(appearance === "dark" ? "light" : "dark")}>
+          <Sun className="theme-sun" size={20} aria-hidden="true" />
+          <Moon className="theme-moon" size={20} aria-hidden="true" />
+        </button>
         <button className="primary export-main" disabled={!canExport} onClick={() => void editor.export()}
           aria-keyshortcuts={page === "editor" ? "Control+Enter Meta+Enter" : undefined}
           title={page === "editor" ? "Export mockup (Ctrl+Enter)" : undefined}
@@ -152,6 +157,7 @@ export function Studio() {
         {page === "templates" && <TemplateLibrary />}
         {page === "batch" && <BatchStudio />}
         {page === "scenes" && <Scenes />}
+        {page === "utilities" && <Utilities />}
         {page === "system" && <SystemCentre readiness={readiness} connectionError={connectionError}
           checking={service.isFetching} refresh={service.refetch} />}
       </main>

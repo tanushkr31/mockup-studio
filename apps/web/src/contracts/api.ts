@@ -532,6 +532,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/renames/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_renames_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/renames/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_renames__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/renames/{plan_id}/advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Advance
+         * @description Advance at most 25 files, with a checkpoint after each. Retry is idempotent.
+         */
+        post: operations["advance_api_renames__plan_id__advance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -642,6 +696,50 @@ export interface components {
             inference: "not_configured";
             /** Diagnosticsavailable */
             diagnosticsAvailable: boolean;
+        };
+        /** RenameInput */
+        RenameInput: {
+            /** Folder */
+            folder: string;
+            /** Prefix */
+            prefix: string;
+        };
+        /** RenamePlan */
+        RenamePlan: {
+            /** Id */
+            id: string;
+            /** Folder */
+            folder: string;
+            /** Prefix */
+            prefix: string;
+            /**
+             * State
+             * @default preview
+             */
+            state: string;
+            /**
+             * Error
+             * @default
+             */
+            error: string;
+            /** Rows */
+            rows: components["schemas"]["RenameRow"][];
+            /** Skipped */
+            skipped: number;
+        };
+        /** RenameRow */
+        RenameRow: {
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+            /** Identity */
+            identity: number[];
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
         };
         /** Scene */
         Scene: {
@@ -2138,6 +2236,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_renames_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenamePlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_renames__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenamePlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advance_api_renames__plan_id__advance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenamePlan"];
                 };
             };
             /** @description Validation Error */

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { ArrowLeft, ArrowRight, Check, FolderOpen, Image as ImageIcon, Trash2 } from "lucide-react";
 import { LocalThumbnail } from "./Assets";
+import { RenameFiles } from "./Renames";
 import { body, download, json, refreshSession, request } from "./api";
 import type { Layout } from "./contracts/layout";
 import { useEditor, type TemplateSummary } from "./editorState";
@@ -154,6 +155,10 @@ export function BatchStudio() {
     {library.error && <p role="alert">{library.error.message}</p>}
     {revision.error && <p role="alert">{revision.error.message}</p>}
     {library.data?.length === 0 && <p><a href="#templates">Save a template</a> to start mapping artwork.</p>}
+    <details className="batch-rename"><summary>Rename source files before importing</summary>
+      <RenameFiles />
+      <p className="muted">After renaming, choose the folder below to import the new names. Already prepared outputs keep their existing names.</p>
+    </details>
     <div className="batch-folder">
       <FolderOpen size={32} strokeWidth={1.5} aria-hidden="true" />
       <h3>Bring the whole collection</h3>

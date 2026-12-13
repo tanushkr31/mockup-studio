@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -86,11 +87,10 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   await expect(page.getByText("Calibrated wall", { exact: true })).toBeVisible();
   await expect(page.locator(".canvas-panel canvas").first()).toBeVisible();
 
-  const appearance = page.getByRole("combobox", { name: "Appearance" });
-  await appearance.selectOption("light");
+  await setTheme(page, "light");
   const light = await exportBytes();
   await page.screenshot({ path: resolve(folder, "triptych-light.png") });
-  await appearance.selectOption("dark");
+  await setTheme(page, "dark");
   expect(await exportBytes()).toEqual(light);
   await page.screenshot({ path: resolve(folder, "triptych-dark.png") });
   await page.getByRole("combobox", { name: "Group artwork" }).press("Space");
@@ -196,7 +196,7 @@ test("wall layouts stay editable, exportable, and saved through preset and geome
   await page.getByRole("link", { name: "Assets", exact: true }).click();
   await expect(page.getByRole("button", { name: "Use for selected slot" })).toHaveCount(0);
   await page.getByRole("link", { name: "Layout Designer", exact: true }).click();
-  await page.getByRole("combobox", { name: "Appearance" }).selectOption("light");
+  await setTheme(page, "light");
   await expect(page.locator(".canvas-panel canvas").first()).toBeVisible();
   await page.screenshot({ path: resolve(folder, "empty-wall-narrow.png"), fullPage: true });
   await add.press("Enter");

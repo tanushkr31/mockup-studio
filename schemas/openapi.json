@@ -3362,6 +3362,123 @@
           }
         }
       }
+    },
+    "/api/renames/preview": {
+      "post": {
+        "summary": "Preview",
+        "operationId": "preview_api_renames_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenamePlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/renames/{plan_id}": {
+      "get": {
+        "summary": "Read",
+        "operationId": "read_api_renames__plan_id__get",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenamePlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/renames/{plan_id}/advance": {
+      "post": {
+        "summary": "Advance",
+        "description": "Advance at most 25 files, with a checkpoint after each. Retry is idempotent.",
+        "operationId": "advance_api_renames__plan_id__advance_post",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenamePlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3591,6 +3708,105 @@
           "diagnosticsAvailable"
         ],
         "title": "Readiness"
+      },
+      "RenameInput": {
+        "properties": {
+          "folder": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Folder"
+          },
+          "prefix": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Prefix"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder",
+          "prefix"
+        ],
+        "title": "RenameInput"
+      },
+      "RenamePlan": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "default": "preview"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RenameRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folder",
+          "prefix",
+          "rows",
+          "skipped"
+        ],
+        "title": "RenamePlan"
+      },
+      "RenameRow": {
+        "properties": {
+          "before": {
+            "type": "string",
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "title": "After"
+          },
+          "identity": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Identity"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after",
+          "identity"
+        ],
+        "title": "RenameRow"
       },
       "Scene": {
         "properties": {

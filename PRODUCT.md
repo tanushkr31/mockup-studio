@@ -23,5 +23,5 @@ Turn room backgrounds and original poster artwork into repeatable mockups. The f
 - The core editor works locally and can export offline. Optional scene generation comes later.
 - Preserve original artwork and put crop, perspective and frame choices under the user's control.
 - Distinguish an approximate visual placement from a physically calibrated wall.
-- Support keyboard alternatives to dragging, and System, Light and Dark appearance.
+- Support keyboard alternatives to dragging, and a Light/Dark theme toggle that follows System appearance until the first manual choice.
 - Preserve draft work across relaunch. Reusable multi-slot layouts, portable templates and batching follow the single-poster release.

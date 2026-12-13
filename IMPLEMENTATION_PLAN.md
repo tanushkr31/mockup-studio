@@ -223,6 +223,7 @@ Each task has a bounded scope and a gate. Use the model code and lean testing po
 - Gate: events arrive during navigation; disconnect/reconnect reconciles state; stale events ignored; progress not fabricated; ETA unknown initially and updates with samples; React Profiler verifies unrelated gallery/editor not rerendering on each tick.
 
 #### T12 — batch mapping and preflight (S; T09–T11)
+- Owner-requested follow-up: expose the existing prefix + four-digit sequence rename workflow in Batch Studio before import and in a standalone Utilities sidebar page; preview, preserve bytes/extensions, prevent overwrites and checkpoint cancellable/resumable operations. Keep the original standalone script.
 - [ ] Folder import, single/multi-set mapping, CSV validation, split group handling, compatible templates only, naming rules and collision policy, estimated disk/count/time and representative preview. Persist job manifest. Lazy job items and cancellation; no cross-product of unrelated art.
 - Gate: 10 compatible poster sets × 3 templates yields 30 outputs; mixed and split mapping correct; missing files/extra slots reported before start; collisions controlled; one failed item recoverable. Preview final path/names before commit.
 

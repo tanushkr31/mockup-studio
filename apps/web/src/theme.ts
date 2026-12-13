@@ -13,14 +13,15 @@ apply(initial);
 
 export function useAppearance() {
   const [appearance, setAppearance] = useState<Appearance>(initial);
+  const [systemDark, setSystemDark] = useState(system.matches);
   useEffect(() => {
     localStorage.setItem("studio-appearance", appearance);
-    const update = () => apply(appearance);
+    const update = () => { setSystemDark(system.matches); apply(appearance); };
     update();
     if (appearance !== "system") return;
     system.addEventListener("change", update);
     return () => system.removeEventListener("change", update);
   }, [appearance]);
-  return [appearance, setAppearance] as const;
+  return [appearance === "system" ? (systemDark ? "dark" : "light") : appearance, setAppearance] as const;
 }
 

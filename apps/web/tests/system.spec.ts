@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -11,7 +12,7 @@ test("System Centre groups hardware and supports explicit model setup with recov
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(process.env.MOCKUP_SMOKE_URL!);
   await page.getByRole("link", { name: "System Centre", exact: true }).click();
-  await page.getByLabel("Appearance").selectOption("light");
+  await setTheme(page, "light");
   await expect(page.getByRole("heading", { name: "Your studio is ready" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Graphics & GPU" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Storage", exact: true })).toBeVisible();
@@ -53,12 +54,12 @@ test("System Centre groups hardware and supports explicit model setup with recov
   await page.getByRole("button", { name: "Refresh status" }).click();
   await page.getByRole("radio", { name: /Stable Diffusion 1.5/ }).check();
   await page.screenshot({ path: resolve(output, "desktop-light.png"), fullPage: true });
-  await page.getByLabel("Appearance").selectOption("dark");
+  await setTheme(page, "dark");
   await page.screenshot({ path: resolve(output, "desktop-dark.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 850 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: resolve(output, "mobile-dark.png"), fullPage: true });
-  await page.getByLabel("Appearance").selectOption("light");
+  await setTheme(page, "light");
   await page.screenshot({ path: resolve(output, "mobile-light.png"), fullPage: true });
   state = { ...initial, models: { ...initial.models, sd15: { ...initial.models.sd15, present: true } } };
   await page.getByRole("button", { name: "Refresh status" }).click();

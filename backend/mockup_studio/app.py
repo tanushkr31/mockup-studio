@@ -19,6 +19,7 @@ from .contracts import REPO, Health, Readiness
 from .db import migrate, open_database
 from .model_install import Installation
 from .model_install import router as model_install_router
+from .renames import router as rename_router
 from .rendering import router as render_router
 from .scenes import router as scene_router
 from .templates import router as template_router
@@ -91,7 +92,8 @@ def create_app(
             if not provided.isascii() or not compare_digest(provided, f"Bearer {token}"):
                 return error(401, "invalid_session", "Studio session expired. Reload Studio to reconnect.")
             if request.method == "POST" and request.url.path in {
-                "/api/jobs", "/api/jobs/csv", "/api/jobs/preflight", "/api/jobs/preview", "/api/scenes"
+                "/api/jobs", "/api/jobs/csv", "/api/jobs/preflight", "/api/jobs/preview", "/api/scenes",
+                "/api/renames/preview",
             }:
                 length = request.headers.get("content-length", "")
                 if not length.isdecimal() or "transfer-encoding" in request.headers:
@@ -151,6 +153,7 @@ def create_app(
     app.include_router(template_router)
     app.include_router(batch_router)
     app.include_router(scene_router)
+    app.include_router(rename_router)
 
     @app.websocket("/api/events")
     async def events(socket: WebSocket):

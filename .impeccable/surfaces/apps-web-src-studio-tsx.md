@@ -32,7 +32,7 @@ Use Segoe UI at 14 px for controls and tabular figures for coordinates. Use a si
 - **Assets and Templates** use a plain row or thumbnail library with a visible empty state. R0 imports assets and gives Templates an explicit availability message.
 - **Batch** reserves a job list, preflight and activity details for R1. R0 offers the single-poster export path from its empty state. The activity drawer reports real operations and uses an indeterminate state when a render has no measured progress.
 
-At 1200 px and up, use resizable source and inspector panels around the preview. At 900–1199 px, narrow the rails first. At smaller widths, put placement below the preview and keep import actions reachable. Provide visible keyboard focus, labelled resize handles, numeric corner fields, and controls for positioning without dragging. Follow Windows appearance in System mode and preserve manual choices across launches. Respect reduced motion.
+At 1200 px and up, use resizable source and inspector panels around the preview. At 900–1199 px, narrow the rails first. At smaller widths, put placement below the preview and keep import actions reachable. Provide visible keyboard focus, labelled resize handles, numeric corner fields, and controls for positioning without dragging. Follow Windows appearance until the first manual choice. A 40 px header icon shows the current sun/moon and toggles Light/Dark, preserving manual choices across launches. Use a 240 ms rotation/crossfade and an 80 ms opacity-only reduced-motion alternative.
 
 ## Direction contract
 

@@ -1,10 +1,11 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 test.use({ channel: "msedge", viewport: { width: 1440, height: 900 } });
 
-test("all studio pages share persistent Light, Dark and System appearance", async ({ page }) => {
+test("all studio pages share the persistent animated theme toggle", async ({ page }) => {
   const output = resolve(process.cwd(), "../../.impeccable/review/appearance");
   await mkdir(output, { recursive: true });
   const errors: string[] = [];
@@ -17,15 +18,25 @@ test("all studio pages share persistent Light, Dark and System appearance", asyn
   const canvas = page.locator(".canvas-stage canvas").first();
   await expect(canvas).toBeVisible();
   await expect(page.getByText("Mockup preview", { exact: true })).toBeVisible();
-  const appearance = page.getByRole("combobox", { name: "Appearance" });
+  // Before a manual choice, the icon follows Windows appearance.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const toggle = page.locator(".theme-toggle");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const routes = ["Layout Designer", "Assets", "Templates", "Batch Studio", "Scene Studio", "System Centre"];
   for (const theme of ["light", "dark"] as const) {
-    await appearance.selectOption(theme);
+    await setTheme(page, theme);
     for (const [index, name] of routes.entries()) {
       await page.getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      await expect(appearance).toHaveValue(theme);
+      await expect(page.getByRole("button", { name: `Switch to ${theme === "light" ? "dark" : "light"} theme` })).toBeVisible();
       const palette = await page.locator(".workspace").evaluate(element => ({
         background: getComputedStyle(element).backgroundColor,
         foreground: getComputedStyle(element).color,
@@ -50,7 +61,7 @@ test("all studio pages share persistent Light, Dark and System appearance", asyn
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await page.reload();
-    await expect(appearance).toHaveValue(theme);
+    await expect(page.getByRole("button", { name: `Switch to ${theme === "light" ? "dark" : "light"} theme` })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     // Explicit choices override the opposite Windows preference.
     await page.emulateMedia({ colorScheme: theme === "light" ? "dark" : "light" });
@@ -59,17 +70,16 @@ test("all studio pages share persistent Light, Dark and System appearance", asyn
   await page.getByRole("link", { name: "Layout Designer", exact: true }).click();
   await expect(canvas).toBeVisible();
   await expect(page.getByText("Mockup preview", { exact: true })).toBeVisible();
-  await appearance.selectOption("light");
+  await setTheme(page, "light");
   const pixels = await canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  await appearance.selectOption("dark");
+  await setTheme(page, "dark");
   expect(await canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL())).toBe(pixels);
-  await appearance.selectOption("system");
-  await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.reload();
-  await expect(appearance).toHaveValue("system");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toBeFocused();
+  // Repeated activation remains usable and reduced motion removes rotation.
+  await expect(toggle.locator("svg").first()).toHaveCSS("transform", "none");
+  await expect(toggle.locator("svg").first()).toHaveCSS("transition-duration", "0.08s");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await toggle.click();
+  await expect(toggle.locator("svg").first()).toHaveCSS("transition-duration", "0.24s, 0.16s");
   expect(errors).toEqual([]);
 });

@@ -1,6 +1,33 @@
 
 @import "tailwindcss/utilities.css";
 
+.utilities-pane { padding: 8px 24px 32px; max-width: 1120px; width: 100%; }
+.rename-tool { min-width: 0; }
+.rename-intro { margin-bottom: 24px; }
+.rename-intro h2 { font-size: 21px; margin: 0 0 8px; }
+.rename-tool p { max-width: 72ch; overflow-wrap: anywhere; margin-block: 8px; }
+.rename-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.rename-fields label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+.rename-fields input { width: 100%; min-width: 0; font-weight: 400; }
+.rename-review { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
+.rename-review-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 12px; }
+.rename-review-heading h3 { font-size: 15px; margin: 0; }
+.rename-table { max-height: min(300px, 32vh); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.rename-table table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.rename-table th, .rename-table td { padding: 10px 12px; text-align: left; overflow-wrap: anywhere; vertical-align: top; border-bottom: 1px solid var(--line); }
+.rename-table th { background: var(--work); position: sticky; top: 0; }
+.rename-table tr:last-child td { border-bottom: 0; }
+.rename-done { display: block; color: var(--success); margin-top: 4px; }
+.rename-progress { display: grid; gap: 8px; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.rename-progress progress { width: 100%; accent-color: var(--blue); }
+.batch-rename { margin: 16px 0; border-block: 1px solid var(--line); padding: 12px 0; }
+.batch-rename > summary { cursor: pointer; font-weight: 600; }
+.batch-rename .rename-tool { padding: 20px 0 8px; }
+@media (max-width: 650px) {
+  .utilities-pane { padding: 8px 16px 24px; }
+  .rename-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
 @theme inline {
   --color-studio-work: var(--work);
 }
@@ -54,13 +81,23 @@ p { max-width: 68ch; }
 .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; color: #d6e7ff; background: #2d4d7e; border-radius: 7px; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .masthead .primary { min-width: 100px; }
-.appearance { display: flex; align-items: center; gap: 8px; color: #d8e0eb; }
-.appearance select {
+.theme-toggle {
+  position: relative; width: 40px; height: 40px; padding: 0; flex-shrink: 0;
   color: var(--head-text); background: var(--head); border-color: var(--head-line);
-  min-height: 34px; min-width: 104px; cursor: pointer;
 }
-.appearance select:hover { border-color: #88b5ff; }
-.appearance select:focus-visible { outline-color: #88b5ff; }
+.theme-toggle:hover:not(:disabled) { background: #303b49; border-color: #88b5ff; }
+.theme-toggle:focus-visible { outline-color: #88b5ff; }
+.theme-toggle svg {
+  position: absolute;
+  transition: transform 240ms cubic-bezier(.16, 1, .3, 1), opacity 160ms ease-out;
+}
+.theme-toggle .theme-sun { opacity: 1; transform: rotate(0) scale(1); }
+.theme-toggle .theme-moon { opacity: 0; transform: rotate(-60deg) scale(.5); }
+.theme-toggle[data-theme="dark"] .theme-sun { opacity: 0; transform: rotate(60deg) scale(.5); }
+.theme-toggle[data-theme="dark"] .theme-moon { opacity: 1; transform: rotate(0) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle svg { transition: opacity 80ms linear; transition-duration: 80ms !important; transform: none !important; }
+}
 .workspace { display: grid; grid-template-columns: var(--left-width) 1fr; flex: 1; min-height: 0; }
 .workspace.editing { grid-template-columns: var(--left-width) minmax(0,1fr) var(--right-width); }
 .sidebar, .inspector { background: var(--panel); min-width: 0; }
@@ -192,7 +229,6 @@ p { max-width: 68ch; }
   .workspace, .workspace.editing { display: flex; flex-direction: column; }
   .masthead { padding-inline: 10px; }
   .header-actions { gap: 6px; }
-  .appearance span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .masthead .primary { min-width: auto; }
   .sidebar nav { display: flex; flex-wrap: wrap; padding: 8px; }
   .sidebar nav a { flex: 0 0 auto; }
@@ -254,27 +290,25 @@ p { max-width: 68ch; }
 .placement select { max-width: 100%; }
 .placement select:hover:not(:disabled) { border-color: var(--blue); cursor: pointer; }
 @supports (appearance: base-select) {
-  :is(.placement, .appearance) select,
-  :is(.placement, .appearance) select::picker(select) { appearance: base-select; }
-  :is(.placement, .appearance) select { gap: 8px; }
-  :is(.placement, .appearance) select::picker-icon { color: var(--muted); flex-shrink: 0; }
-  .appearance select::picker-icon { color: #d8e0eb; }
-  .appearance select:open { border-color: #88b5ff; }
+  .placement select,
+  .placement select::picker(select) { appearance: base-select; }
+  .placement select { gap: 8px; }
+  .placement select::picker-icon { color: var(--muted); flex-shrink: 0; }
   .placement select:open { border-color: var(--blue); }
-  :is(.placement, .appearance) select::picker(select) {
+  .placement select::picker(select) {
     inline-size: max(anchor-size(width), min(12rem, calc(100vw - 24px)));
     max-block-size: min(20rem, 45dvh); overflow: auto;
     margin-block: 4px; padding: 4px;
     background: var(--panel); color: var(--text); border: 1px solid var(--control); border-radius: 6px;
     box-shadow: 0 4px 12px #0002;
   }
-  :is(.placement, .appearance) select option {
+  .placement select option {
     min-height: 34px; padding: 6px 8px; border-radius: 4px; white-space: normal; overflow-wrap: anywhere;
   }
-  :is(.placement, .appearance) select option:is(:checked, :hover, :focus-visible) { background: var(--selection); }
-  :is(.placement, .appearance) select option:checked { color: var(--blue); }
-  :is(.placement, .appearance) select option:focus-visible { outline-offset: -2px; }
-  :is(.placement, .appearance) select option::checkmark { flex-shrink: 0; }
+  .placement select option:is(:checked, :hover, :focus-visible) { background: var(--selection); }
+  .placement select option:checked { color: var(--blue); }
+  .placement select option:focus-visible { outline-offset: -2px; }
+  .placement select option::checkmark { flex-shrink: 0; }
   .placement select optgroup { padding: 4px 0 0; border-top: 1px solid var(--line); }
 }
 .placement :disabled:not(button) { opacity: .64; }
@@ -386,7 +420,6 @@ p { max-width: 68ch; }
   .masthead { gap: 8px; padding-inline: 8px; }
   .brand { gap: 6px; font-size: 14px; }
   .brand-mark { width: 25px; height: 25px; }
-  .appearance select { padding-inline: 5px; }
   .export-main { gap: 5px; padding-inline: 7px; }
   .export-header-format { display: none; }
 }

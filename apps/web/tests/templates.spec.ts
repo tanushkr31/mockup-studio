@@ -1,3 +1,4 @@
+import { setTheme } from "./theme";
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -67,10 +68,9 @@ test("templates keep historical layouts and can be packaged and reopened", async
   await (await chooser).setFiles({ name: "foyer.mockup", mimeType: "application/zip", buffer: file });
   await expect(page.getByText("Imported Foyer study.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Foyer study", exact: true })).toHaveCount(2);
-  const appearance = page.getByRole("combobox", { name: "Appearance" });
-  await appearance.selectOption("light");
+  await setTheme(page, "light");
   await page.screenshot({ path: resolve(output, "templates-light.png") });
-  await appearance.selectOption("dark");
+  await setTheme(page, "dark");
   await page.screenshot({ path: resolve(output, "templates-dark.png") });
   await page.setViewportSize({ width: 390, height: 850 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
