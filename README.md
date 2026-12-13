@@ -50,6 +50,8 @@ While the service is running, plain Studio bookmarks and existing tabs reconnect
 
 ## Make a mockup
 
+PNG, JPEG and WebP imports have no fixed file-byte limit, including folder imports. Originals are preserved byte for byte and streamed to disk. Images must still fit the renderer's decoded-image limits: 48 megapixels and 10,000 pixels per edge. Large files need sufficient space on both the temporary and Studio data drives; free space and retry if an import reports a full disk. Portable `.mockup` packages retain their separate 128 MiB limit.
+
 1. Import a room photo and a poster, or choose **Try a sample** in the empty editor.
 2. Drag the four numbered corners or edit their coordinates under **Corner positions**. For a measured layout, use the **Placement** panel to calibrate the wall and choose a preset such as a triptych.
 3. Choose a fit and frame, select PNG, JPEG or WebP, and click **Export**. The editor saves the draft locally.

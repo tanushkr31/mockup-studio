@@ -1,5 +1,11 @@
 # Mockup Studio status
 
+## T05 follow-up · Large poster imports
+
+- Removed the 24 MiB byte cap in `editorState.ts` and `assets.py` for single/folder imports. Originals now use an atomic streamed copy; disk exhaustion returns actionable HTTP 507 feedback. `templates.py` and `schemas/template.schema.json` accept larger members within the existing 128 MiB package budget. README and T05 plan record the scope; decoded-image limits remain 48 megapixels / 10,000 px per edge.
+- Verification: `pytest -q tests/test_large_assets.py tests/test_mockup.py` **6 passed**, including a real 27 MB PNG, original hashes/bytes/dimensions, thumbnails, duplicates, package round-trip, disk-full retry, resolution rejection and immutable streamed copying. Scoped Ruff, TypeScript/production build, ESLint and diff check passed. Edge `large-import.spec.ts` **1 passed (6.3 s)** for single/folder files above 24 MiB; browser/server required execution outside Windows isolation. Initial browser assertion was corrected for Chromium inspector-cache eviction. Existing bundle-size and Starlette warnings remain.
+- No blocker for this fix. Broader `tests/test_templates.py` run had **2 failures** on unchanged expectations that the library is empty, while four default rooms are now seeded; left outside this gate. Owner's exact poster and separate installed copies remain unverified. Source UI built; restart the source service and reload to activate. Next suggested ID remains T08-F1. Stopped at this requested T05 follow-up gate.
+
 ## T18 follow-up · Single-command source updater
 
 - Added root `update.ps1`: clean checkout/branch/upstream checks, fast-forward-only pull, Developer repair and relaunch; forwards DataRoot, Port, NoBrowser and PassThru. Reuses the setup lock and existing repair/start behavior. Failed pulls leave the app running; repair failures stop before launch and allow retry. README documents usage and the initial pull needed to receive the command; T18 records this limited gate.

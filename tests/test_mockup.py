@@ -33,7 +33,7 @@ def test_default_rooms_are_preserved_and_not_duplicated(tmp_path):
                 assert client.get(f'/api/assets/{room["id"]}/thumbnail').status_code == 200
 
 
-def test_import_draft_and_export(tmp_path, monkeypatch):
+def test_import_draft_and_export(tmp_path):
     art = png(Image.new("RGB", (40, 60), "#ba3548"))
     room = png(Image.new("RGB", (240, 160), "#dae4d2"))
     app = create_app(tmp_path, "smoke-token")
@@ -43,8 +43,6 @@ def test_import_draft_and_export(tmp_path, monkeypatch):
 
         assert upload(b"broken image", "bad.png").status_code == 422
         assert upload(art, "..%2Foutside.png").status_code == 400
-        monkeypatch.setattr("mockup_studio.assets.MAX_BYTES", 1024)
-        assert upload(b"\x00" * 1025, "large.png").status_code == 413
         background = upload(room, "room.png").json()
         poster = upload(art, "poster.png").json()
         assert upload(art, "duplicate.png").json()["id"] == poster["id"]

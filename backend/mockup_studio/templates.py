@@ -24,7 +24,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
-from .assets import MAX_BYTES, encoded, file_path, prepare_image, safe_name, store_image
+from .assets import encoded, file_path, prepare_image, safe_name, store_image
 from .contracts import LAYOUT_SCHEMA, REPO, Asset
 from .rendering import render, render_lock, render_slots, validated_layout
 from .wall import inspect_wall
@@ -328,7 +328,7 @@ def archive_members(archive: ZipFile) -> dict:
                 or S_IFMT(info.external_attr >> 16) not in {0, S_IFREG}
                 or info.compress_type not in {ZIP_STORED, ZIP_DEFLATED}):
             raise HTTPException(422, "The package contains an unsafe or duplicate entry.")
-        limit = {"manifest.json": MAX_MANIFEST, "preview.webp": MAX_PREVIEW}.get(name, MAX_BYTES)
+        limit = {"manifest.json": MAX_MANIFEST, "preview.webp": MAX_PREVIEW}.get(name, MAX_PACKAGE)
         total += info.file_size
         if not 0 < info.file_size <= limit or total > MAX_PACKAGE or len(members) >= MAX_ENTRIES:
             raise HTTPException(413, "The package exceeds the supported entry or size limit.")

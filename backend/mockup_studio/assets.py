@@ -2,7 +2,9 @@ import hashlib
 import io
 import os
 import re
+import shutil
 from contextlib import suppress
+from errno import ENOSPC
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import unquote
@@ -18,7 +20,6 @@ from starlette.requests import ClientDisconnect
 from .contracts import REPO, Asset
 
 router = APIRouter()
-MAX_BYTES = 24 * 1024 * 1024
 MAX_PIXELS = 48_000_000
 MAX_EDGE = 10_000
 FORMATS = {"PNG", "JPEG", "WEBP"}
@@ -113,6 +114,26 @@ def encoded(image: Image.Image, kind: str = "PNG") -> bytes:
     return buffer.getvalue()
 
 
+def atomic_copy(path: Path, source: Path) -> None:
+    """Publish an original without buffering its encoded file in memory."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        name = temporary.name
+    try:
+        with source.open("rb") as incoming, open(name, "wb") as outgoing:
+            shutil.copyfileobj(incoming, outgoing, length=1024 * 1024)
+            outgoing.flush()
+            os.fsync(outgoing.fileno())
+        with suppress(FileExistsError):
+            if os.name == "nt":
+                os.rename(name, path)
+            else:
+                os.link(name, path)
+    finally:
+        with suppress(FileNotFoundError):
+            os.unlink(name)
+
+
 def import_image(request: Request, path: Path, asset_id: str, name: str, size: int) -> Asset:
     root = request.app.state.data_root
     engine = request.app.state.engine
@@ -141,7 +162,7 @@ def prepare_image(path: Path, asset_id: str, name: str, size: int) -> tuple[Asse
 def store_image(root: Path, connection: Connection, path: Path, asset: Asset, preview: bytes) -> None:
     original = file_path(root, asset.id, "originals")
     if not original.is_file():
-        atomic_bytes(original, path.read_bytes(), replace=False)
+        atomic_copy(original, path)
     thumbnail = file_path(root, asset.id, "thumbnails")
     if not thumbnail.is_file():
         atomic_bytes(thumbnail, preview, replace=False)
@@ -161,8 +182,6 @@ async def upload(request: Request) -> Asset:
             path = Path(temporary.name)
             async for chunk in request.stream():
                 size += len(chunk)
-                if size > MAX_BYTES:
-                    raise HTTPException(413, "Choose an image under 24 MiB.")
                 hashed.update(chunk)
                 temporary.write(chunk)
         if size == 0:
@@ -170,6 +189,11 @@ async def upload(request: Request) -> Asset:
         return await run_in_threadpool(import_image, request, path, hashed.hexdigest(), name, size)
     except ClientDisconnect:
         raise HTTPException(499, "Import cancelled.") from None
+    except OSError as exc:
+        if exc.errno == ENOSPC:
+            raise HTTPException(507, "Not enough disk space to import this image. "
+                                "Free space on the temporary and Studio data drives, then retry.") from None
+        raise
     finally:
         if "path" in locals():
             path.unlink(missing_ok=True)

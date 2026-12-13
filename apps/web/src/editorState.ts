@@ -190,7 +190,6 @@ export const useEditor = create<EditorState>((set, get) => {
           for (const [index, file] of images.entries()) {
             controller.signal.throwIfAborted();
             set({ operation: { name: "Importing folder", state: "running", detail: index + " of " + images.length + " imported" } });
-            if (file.size > 24 * 1024 * 1024) throw Error(file.name + " exceeds 24 MiB.");
             const asset = await json<Asset>("/assets", { method: "POST", body: file, signal: controller.signal,
               headers: { "x-asset-name": encodeURIComponent(file.name) } });
             rememberAssets([asset]);
@@ -205,7 +204,6 @@ export const useEditor = create<EditorState>((set, get) => {
         const controller = new AbortController();
         uploadController = controller;
         try {
-          if (file.size > 24 * 1024 * 1024) throw new Error("Choose an image under 24 MiB.");
           const asset = await json<Asset>("/assets", {
             method: "POST", body: file, headers: { "x-asset-name": encodeURIComponent(file.name) },
             signal: controller.signal,

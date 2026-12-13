@@ -191,7 +191,8 @@ Each task has a bounded scope and a gate. Use the model code and lean testing po
 - Gate: fresh Windows install (owner runs if sandbox lacks Windows), second setup is idempotent, missing optional runtime does not block core, stop leaves unrelated processes alone; non-admin path documented. Simulate missing dependency and port conflict. Do not mark Windows verified until actually run.
 
 #### T05 — asset import and library (S; T02–T04)
-- [ ] Import JPEG/PNG/WebP with bounded size/pixel limits, orientation normalization, content hash, thumbnails, duplicate handling, read-only originals, approved folders. Implement asset gallery and upload errors. No recursive scan of whole disk.
+- Owner-requested large-file fix: remove the 24 MiB encoded-file cap from single/folder asset imports; stream originals into immutable storage, preserve hashes/bytes and report disk exhaustion. Retain decoded-image safety limits (48 megapixels, 10,000 px per edge). No promise of unlimited resolution or portable-package sizes; stop at this T05 follow-up gate.
+- [ ] Import JPEG/PNG/WebP with bounded decoded pixel/edge limits, orientation normalization, content hash, thumbnails, duplicate handling, read-only originals, approved folders. Stream file bytes without a fixed byte cap and handle exhausted disk space. Implement asset gallery and upload errors. No recursive scan of whole disk.
 - Gate: import valid image, reject corrupted/oversized/path-escape input, hash duplicate correctly, preserve original bytes, recover from cancelled import; thumbnail lazy load.
 
 #### T06 — single-slot geometry and renderer (A; T05)
